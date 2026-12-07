@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import net from 'net';
+import { EventEmitter } from 'events';
 import { HealthChecker } from '../../src/proxy/healthChecker.js';
 
 function listen(server) {
@@ -10,6 +11,22 @@ function listen(server) {
 
 function close(server) {
   return new Promise((resolve) => server.close(resolve));
+}
+
+// Stand-in for a backend that never answers: net.connect() returns a socket
+// that neither connects nor errors, only firing 'timeout' once setTimeout()'s
+// delay passes. Keeps timeout tests independent of how the local network
+// treats unroutable addresses (some refuse them instantly instead of hanging).
+function stubHangingConnect() {
+  return vi.spyOn(net, 'connect').mockImplementation(() => {
+    const socket = new EventEmitter();
+    let timer = null;
+    socket.setTimeout = (ms) => {
+      timer = setTimeout(() => socket.emit('timeout'), ms);
+    };
+    socket.destroy = () => clearTimeout(timer);
+    return socket;
+  });
 }
 
 describe('HealthChecker.checkOne()', () => {
@@ -42,11 +59,16 @@ describe('HealthChecker.checkOne()', () => {
   });
 
   it('reports "down" with a timeout error when the connection hangs', async () => {
-    const checker = new HealthChecker(15000, 50);
-    // 10.255.255.1 is a non-routable address commonly used to simulate a hang
-    const result = await checker.checkOne({ id: '1', domain: 'myapp.local', host: '10.255.255.1', port: 81 });
-    expect(result.status).toBe('down');
-  }, 10000);
+    const connectSpy = stubHangingConnect();
+    try {
+      const checker = new HealthChecker(15000, 50);
+      const result = await checker.checkOne({ id: '1', domain: 'myapp.local', host: '10.255.255.1', port: 81 });
+      expect(result.status).toBe('down');
+      expect(result.error).toBe('timeout');
+    } finally {
+      connectSpy.mockRestore();
+    }
+  });
 
   it('records the result in statuses and notifies the listener', async () => {
     const listener = vi.fn();
@@ -100,6 +122,7 @@ describe('HealthChecker.checkOne() — console logging', () => {
   });
 
   it('logs a warning when the ping is inconclusive (timeout)', async () => {
+    stubHangingConnect();
     const checker = new HealthChecker(15000, 50);
 
     await checker.checkOne({ id: '1', domain: 'myapp.local', host: '10.255.255.1', port: 81 });
@@ -107,7 +130,7 @@ describe('HealthChecker.checkOne() — console logging', () => {
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('myapp.local'));
     expect(infoSpy).not.toHaveBeenCalled();
     expect(errorSpy).not.toHaveBeenCalled();
-  }, 10000);
+  });
 });
 
 describe('HealthChecker.updateMappings()', () => {

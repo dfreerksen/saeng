@@ -9,6 +9,7 @@ import { ProxyManager } from './src/proxy/manager.js';
 import { CertManager } from './src/proxy/certManager.js';
 import { clearSystemProxy } from './src/systemProxy.js';
 import { UpdateChecker } from './src/updateChecker.js';
+import { openExternalSafely, lockDownNavigation } from './src/windowSecurity.js';
 import { registerMappingsIpc } from './src/ipc/mappingsIpc.js';
 import { registerMocksIpc } from './src/ipc/mocksIpc.js';
 import { registerProxyIpc } from './src/ipc/proxyIpc.js';
@@ -65,6 +66,8 @@ function createWindow() {
     show: false,
     backgroundColor: '#0f1117',
   });
+
+  lockDownNavigation(mainWindow.webContents, shell);
 
   mainWindow.loadURL('app://saeng/index.html');
 
@@ -230,7 +233,7 @@ function setupIPC() {
     return updated;
   });
 
-  ipcMain.handle('app:open-external', (_, url) => shell.openExternal(url));
+  ipcMain.handle('app:open-external', (_, url) => openExternalSafely(shell, url));
 
   ipcMain.handle('app:get-info', () => ({
     name: app.getName(),
