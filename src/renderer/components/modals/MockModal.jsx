@@ -165,7 +165,7 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                   <input
                     ref={pathInputRef}
                     className="form-input"
-                    placeholder='^/api/users/\d+$'
+                    placeholder="^/api/users/\d+$"
                     value={pathPattern}
                     onChange={(e) => setPathPattern(e.target.value)}
                     autoComplete="off"
