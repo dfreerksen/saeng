@@ -4,6 +4,33 @@ import { t } from '../i18n/i18n.js';
 
 const execAsync = promisify(execFile);
 
+// Environment variable that carries the CA cert path into PowerShell on
+// Windows. The script reads the path from the environment instead of having
+// it pasted into its source, so nothing in the path (an apostrophe in a
+// username like O'Brien, a curly quote, `$(...)`, a backtick) is ever parsed
+// as PowerShell. That matters doubly here: the script launches certutil with
+// admin rights.
+const CERT_PATH_ENV = 'SAENG_CA_CERT_PATH';
+
+// The PowerShell script that runs `certutil <certutilArgs> "<cert path>"`
+// elevated. The script text never contains the path itself. Windows paths
+// can't contain `"`, so wrapping the path in double quotes on certutil's
+// command line keeps one that has spaces in it a single argument.
+function elevatedCertutilScript(certutilArgs) {
+  return `Start-Process certutil -ArgumentList ('${certutilArgs} "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait`;
+}
+
+function runElevatedCertutil(certutilArgs, certPath) {
+  if (typeof certPath !== 'string' || certPath === '' || certPath.includes('"')) {
+    throw new Error(`Invalid CA certificate path: ${JSON.stringify(String(certPath))}`);
+  }
+  return execAsync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', elevatedCertutilScript(certutilArgs)],
+    { env: { ...process.env, [CERT_PATH_ENV]: certPath } }
+  );
+}
+
 async function untrustCA(certPath) {
   if (process.platform === 'darwin') {
     try {
@@ -14,8 +41,7 @@ async function untrustCA(certPath) {
     }
   } else if (process.platform === 'win32') {
     try {
-      const script = `Start-Process certutil -ArgumentList '-delstore "ROOT" "${certPath}"' -Verb RunAs -Wait`;
-      await execAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]);
+      await runElevatedCertutil('-delstore "ROOT"', certPath);
       return { success: true };
     } catch {
       return { success: false, message: t('flash.ca.untrust.windows') };
@@ -49,8 +75,7 @@ async function trustCA(certPath) {
   } else if (process.platform === 'win32') {
     try {
       // certutil requires admin — PowerShell elevation prompt appears automatically
-      const script = `Start-Process certutil -ArgumentList '-addstore -f "ROOT" "${certPath}"' -Verb RunAs -Wait`;
-      await execAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]);
+      await runElevatedCertutil('-addstore -f "ROOT"', certPath);
       return { success: true, message: t('flash.ca.trust.success') };
     } catch (err) {
       console.error('Failed to trust CA on Windows:', err);
@@ -66,4 +91,4 @@ async function trustCA(certPath) {
   return { success: false, message: t('flash.ca.trust.other') };
 }
 
-export { trustCA, untrustCA };
+export { trustCA, untrustCA, elevatedCertutilScript, CERT_PATH_ENV };
