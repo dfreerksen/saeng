@@ -6,15 +6,23 @@ on:
   pull_request:
     branches: [main, master]
 
+# CI only reads the repo; keep the job token read-only.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes with git, so don't leave the job's token in
+          # .git/config where later steps (incl. npm install scripts) can read it.
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -23,21 +31,25 @@ jobs:
         run: npm ci
 
       - name: ESLint
-        run: npx eslint .
-        continue-on-error: true
+        run: npm run lint:js
 
       - name: Stylelint
-        run: npx stylelint "**/*.scss"
-        continue-on-error: true
+        # Run even if ESLint failed, so one CI run reports both.
+        if: success() || failure()
+        run: npm run lint:css
 
   test:
     name: Test
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes with git, so don't leave the job's token in
+          # .git/config where later steps (incl. npm install scripts) can read it.
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
