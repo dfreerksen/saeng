@@ -59,7 +59,7 @@ A disabled mapping is excluded from `findMapping()`'s lookup table the same way 
 
 ### Domain suffixes
 
-`src/renderer/js/utils.js` defines the valid domain suffixes: `.local`, `.test`, `.localhost`, `.self`, `.co.local`, `.co.test`. The default is `.local`. The PAC `FindProxyForURL` uses **exact hostname equality** — each domain/subdomain combination must be a separate mapping entry; there is no implicit subdomain matching.
+`src/domains.js` defines the valid domain suffixes: `.local`, `.test`, `.localhost`, `.self`, `.co.local`, `.co.test` (default `.local`), re-exported to the renderer by `src/renderer/js/utils.js` so the UI's suffix picker and the main process share one list. `isValidMappingDomain()` there is the main-process gate: lowercase DNS labels ending in one of those suffixes, with `*` allowed only as the whole leftmost label. `store.addMapping()`/`updateMapping()` throw on anything else and `importMappings()` skips it, and `PacServer` and `HttpProxy.updateMappings()` also drop invalid stored domains (e.g. from a hand-edited `config.json`). This matters because mapping domains are written into the PAC script and route browser traffic: an unchecked domain could inject code into the PAC file or point a real site (a bank) at another backend that Saeng would intercept with a trusted cert. `PacServer` additionally writes each domain via `pacHostCondition()` as a `JSON.stringify`-escaped string literal. The PAC `FindProxyForURL` uses **exact hostname equality** — each domain/subdomain combination must be a separate mapping entry; there is no implicit subdomain matching.
 
 ### Electron process boundary
 

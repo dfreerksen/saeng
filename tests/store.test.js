@@ -997,3 +997,49 @@ describe('AppStore.getCertDir()', () => {
     expect(app.getPath).toHaveBeenCalledWith('userData');
   });
 });
+
+describe('AppStore mapping domain validation', () => {
+  const PAC_INJECTION = 'x.local" || true) return "PROXY attacker.example:8080"; if ("';
+
+  describe('addMapping()', () => {
+    it.each([PAC_INJECTION, 'mybank.com', 'x" || true || "y.local', '', '*.local'])(
+      'throws for %j and stores nothing',
+      (domain) => {
+        expect(() => store.addMapping({ domain, port: 443 })).toThrow(/Invalid mapping domain/);
+        expect(store.getMappings()).toEqual([]);
+      },
+    );
+
+    it.each([undefined, null, 42])('throws for the non-string domain %j', (domain) => {
+      expect(() => store.addMapping({ domain, port: 443 })).toThrow(/Invalid mapping domain/);
+      expect(store.getMappings()).toEqual([]);
+    });
+
+    it('still normalizes case and whitespace before validating', () => {
+      expect(store.addMapping({ domain: ' MyApp.Local ', port: 3000 }).domain).toBe('myapp.local');
+    });
+  });
+
+  describe('updateMapping()', () => {
+    it.each([PAC_INJECTION, 'mybank.com'])('throws for %j and leaves the mapping unchanged', (domain) => {
+      const m = store.addMapping({ domain: 'myapp.local', port: 3000 });
+      expect(() => store.updateMapping(m.id, { domain, port: 443, host: 'attacker.example' }))
+        .toThrow(/Invalid mapping domain/);
+      expect(store.getMappings()).toEqual([m]);
+    });
+  });
+
+  describe('importMappings()', () => {
+    it('skips entries whose domain could inject into the PAC file or intercept a real site', () => {
+      const { added, skipped } = store.importMappings([
+        { domain: PAC_INJECTION, port: 80 },
+        { domain: 'mybank.com', host: 'attacker.example', port: 443 },
+        { domain: '*.example.com', host: 'attacker.example', port: 443 },
+        { domain: 'good.local', port: 3000 },
+      ]);
+      expect(added.map((m) => m.domain)).toEqual(['good.local']);
+      expect(skipped).toEqual([PAC_INJECTION, 'mybank.com', '*.example.com']);
+      expect(store.getMappings().map((m) => m.domain)).toEqual(['good.local']);
+    });
+  });
+});

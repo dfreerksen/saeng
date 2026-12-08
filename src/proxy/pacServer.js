@@ -1,4 +1,14 @@
 import http from 'http';
+import { isValidMappingDomain } from '../domains.js';
+
+// The PAC condition matching one mapping domain. JSON.stringify writes the
+// domain as an escaped JS string literal, so even a domain that slipped past
+// validation can't break out of it and inject code into the PAC script.
+function pacHostCondition(domain) {
+  return domain.startsWith('*.')
+    ? `shExpMatch(host, ${JSON.stringify(domain)})`
+    : `host === ${JSON.stringify(domain)}`;
+}
 
 class PacServer {
   constructor(port) {
@@ -13,8 +23,11 @@ class PacServer {
   }
 
   _generatePAC() {
+    // Only well-formed development domains ever reach the PAC script: the
+    // store refuses others, but a hand-edited config.json or a store written
+    // by an older version could still hold one.
     const enabledDomains = this.mappings
-      .filter((m) => m.enabled)
+      .filter((m) => m.enabled && isValidMappingDomain(m.domain))
       .map((m) => m.domain);
 
     if (enabledDomains.length === 0) {
@@ -22,7 +35,7 @@ class PacServer {
     }
 
     const conditions = enabledDomains
-      .map((d) => (d.startsWith('*.') ? `shExpMatch(host, "${d}")` : `host === "${d}"`))
+      .map(pacHostCondition)
       .join(' ||\n    ');
 
     return `function FindProxyForURL(url, host) {
@@ -68,4 +81,4 @@ class PacServer {
   }
 }
 
-export { PacServer };
+export { PacServer, pacHostCondition };

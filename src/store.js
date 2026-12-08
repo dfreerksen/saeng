@@ -5,6 +5,7 @@ import { app } from 'electron';
 import { DEFAULT_INTERVAL_MS as DEFAULT_HEALTH_CHECK_INTERVAL_MS, DEFAULT_TIMEOUT_MS as DEFAULT_HEALTH_CHECK_TIMEOUT_MS } from './proxy/healthChecker.js';
 import { DEFAULT_MAX_ENTRIES as DEFAULT_LOG_MAX_ENTRIES } from './proxy/requestLog.js';
 import { PAC_PORT } from './proxy/manager.js';
+import { isValidMappingDomain } from './domains.js';
 
 const MIN_LOG_MAX_ENTRIES = 100;
 const MAX_LOG_MAX_ENTRIES = 100000;
@@ -198,6 +199,22 @@ function sanitizePathRewrite(value) {
   return v;
 }
 
+// Lowercases/trims a mapping domain; returns '' for non-strings.
+function normalizeDomain(domain) {
+  return typeof domain === 'string' ? domain.toLowerCase().trim() : '';
+}
+
+// Normalizes `domain` and throws if it isn't an allowed mapping domain (see
+// isValidMappingDomain). The renderer validates too, but IPC callers and
+// imports must not be able to store a domain the PAC file would choke on.
+function validatedDomain(domain) {
+  const normalized = normalizeDomain(domain);
+  if (!isValidMappingDomain(normalized)) {
+    throw new Error(`Invalid mapping domain: ${JSON.stringify(domain)}`);
+  }
+  return normalized;
+}
+
 // Throws a descriptive error if `pattern` is not a valid regular expression.
 function validatePathPattern(pattern) {
   try {
@@ -246,10 +263,11 @@ class AppStore {
   }
 
   addMapping(data) {
+    const domain = validatedDomain(data.domain);
     const mappings = this.getMappings();
     const mapping = {
       id: randomUUID(),
-      domain: data.domain.toLowerCase().trim(),
+      domain,
       host: data.host || '127.0.0.1',
       port: parseInt(data.port, 10),
       https: !!data.https,
@@ -272,11 +290,12 @@ class AppStore {
   }
 
   updateMapping(id, data) {
+    const domain = validatedDomain(data.domain);
     const mappings = this.getMappings().map((m) => {
       if (m.id !== id) return m;
       return {
         ...m,
-        domain: data.domain.toLowerCase().trim(),
+        domain,
         host: data.host || '127.0.0.1',
         port: parseInt(data.port, 10),
         https: !!data.https,
@@ -322,9 +341,9 @@ class AppStore {
     const added = [];
     const skipped = [];
     for (const entry of list) {
-      const domain = typeof entry?.domain === 'string' ? entry.domain.toLowerCase().trim() : '';
+      const domain = normalizeDomain(entry?.domain);
       const port = parseInt(entry?.port, 10);
-      if (!domain || !Number.isInteger(port) || port < 1 || port > 65535 || existingDomains.has(domain)) {
+      if (!isValidMappingDomain(domain) || !Number.isInteger(port) || port < 1 || port > 65535 || existingDomains.has(domain)) {
         skipped.push(entry?.domain ?? '');
         continue;
       }

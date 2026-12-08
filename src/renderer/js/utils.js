@@ -1,5 +1,6 @@
-export const DOMAIN_SUFFIXES = ['.local', '.test', '.localhost', '.self', '.co.local', '.co.test'];
-export const DEFAULT_SUFFIX = '.local';
+import { DOMAIN_SUFFIXES, DEFAULT_SUFFIX } from '../../domains.js';
+
+export { DOMAIN_SUFFIXES, DEFAULT_SUFFIX };
 
 export function validateDomainPart(value) {
   return /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?$/.test(value) || /^[a-zA-Z0-9]$/.test(value);

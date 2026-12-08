@@ -1539,3 +1539,20 @@ describe('HttpProxy tunnel socket tracking', () => {
     expect(proxy.tunnelSockets.has(serverSocket)).toBe(true);
   });
 });
+
+describe('HttpProxy.updateMappings() — invalid stored domains', () => {
+  it('never routes a non-development or malformed domain to its configured backend', () => {
+    const proxy = new HttpProxy(null);
+    proxy.updateMappings([
+      { domain: 'mybank.com', host: 'attacker.example', port: 443, enabled: true },
+      { domain: '*.example.com', host: 'attacker.example', port: 443, enabled: true },
+      { domain: 'x" || true || "y.local', port: 80, enabled: true },
+      { domain: 'myapp.local', port: 3000, enabled: true },
+    ]);
+    expect(proxy.findMapping('mybank.com')).toBeFalsy();
+    expect(proxy.findMapping('www.example.com')).toBeFalsy();
+    expect(proxy.findMapping('myapp.local')).toMatchObject({ domain: 'myapp.local', port: 3000 });
+    expect(proxy.mappings.size).toBe(1);
+    expect(proxy.wildcards).toEqual([]);
+  });
+});

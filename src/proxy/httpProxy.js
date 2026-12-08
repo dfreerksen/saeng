@@ -5,6 +5,7 @@ import tls from 'tls';
 import { applyHeaderOverrides, rewritePath, toPathWithQuery } from './requestUtils.js';
 import { compileMockRules, findMock } from './mockMatcher.js';
 import { serveMock } from './mockResponder.js';
+import { isValidMappingDomain } from '../domains.js';
 
 // Cap on how much of a request/response body is captured for the request
 // log, to bound memory use for large uploads/downloads.
@@ -38,8 +39,10 @@ class HttpProxy {
   updateMappings(mappings) {
     // Normalize host once here so the request/tunnel/upgrade handlers don't
     // each need a `|| '127.0.0.1'` fallback.
+    // Malformed or non-development domains (only possible via a hand-edited
+    // or legacy config.json — the store refuses them) are never routed.
     const enabled = mappings
-      .filter((m) => m.enabled)
+      .filter((m) => m.enabled && isValidMappingDomain(m.domain))
       .map((m) => (m.host ? m : { ...m, host: '127.0.0.1' }));
     this.mappings = new Map(
       enabled.filter((m) => !m.domain.startsWith('*.')).map((m) => [m.domain, m])
