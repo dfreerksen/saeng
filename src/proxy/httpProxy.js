@@ -2,6 +2,7 @@ import http from 'http';
 import https from 'https';
 import net from 'net';
 import tls from 'tls';
+import { randomBytes } from 'crypto';
 import { applyHeaderOverrides, rewritePath, toPathWithQuery } from './requestUtils.js';
 import { compileMockRules, findMock } from './mockMatcher.js';
 import { serveMock } from './mockResponder.js';
@@ -17,10 +18,24 @@ const MAX_BODY_CAPTURE_BYTES = 64 * 1024;
 // buffered whole.
 const MAX_MOCK_BODY_MATCH_BYTES = 1024 * 1024;
 
+const LOOP_DETECTED_MESSAGE = 'Saeng: request loop detected';
+
+// True when a comma-separated Via header value (Node joins repeated Via
+// headers with ', ') contains `token` as one of its entries.
+function viaContains(via, token) {
+  return typeof via === 'string' && via.split(',').some((entry) => entry.trim() === token);
+}
+
 class HttpProxy {
   constructor(certManager, requestLog = null) {
     this.certManager = certManager;
     this.requestLog = requestLog;
+    // Added to the Via header of every request this proxy forwards, and
+    // unique to this instance. A request that arrives already carrying it
+    // has come back around to us (e.g. a Host header naming the proxy's own
+    // address, or a mapping whose backend is the proxy itself), so it's
+    // refused instead of being forwarded again, which would loop forever.
+    this.viaToken = `1.1 saeng-${randomBytes(6).toString('hex')}`;
     this.mappings = new Map();
     this.wildcards = [];
     this.mocks = new Map();
@@ -178,6 +193,35 @@ class HttpProxy {
     });
   }
 
+  // True when `req` has already passed through this proxy (see viaToken).
+  _isLoop(req) {
+    return viaContains(req.headers.via, this.viaToken);
+  }
+
+  // Adds this proxy's Via entry to an outgoing header object, keeping any
+  // entries from proxies earlier in the chain. Returns `headers`.
+  _addVia(headers) {
+    const existing = headers.via;
+    headers.via = existing ? `${existing}, ${this.viaToken}` : this.viaToken;
+    return headers;
+  }
+
+  _rejectLoop(res) {
+    res.proxyError = 'request loop detected';
+    res.writeHead(508, { 'Content-Type': 'text/plain' });
+    res.end(LOOP_DETECTED_MESSAGE);
+  }
+
+  _rejectLoopedUpgrade(clientSocket) {
+    clientSocket.end(
+      'HTTP/1.1 508 Loop Detected\r\n'
+      + 'Content-Type: text/plain\r\n'
+      + `Content-Length: ${Buffer.byteLength(LOOP_DETECTED_MESSAGE)}\r\n`
+      + 'Connection: close\r\n\r\n'
+      + LOOP_DETECTED_MESSAGE
+    );
+  }
+
   // Records a completed request/response cycle to the request log (if enabled).
   // Hooked on 'finish' so it captures the real status code and total latency
   // without affecting how the response is streamed to the client. Returns a
@@ -228,6 +272,11 @@ class HttpProxy {
     const mapping = this.findMapping(hostname);
     const record = this._recordRequest(req, res, hostname, false);
 
+    if (this._isLoop(req)) {
+      this._rejectLoop(res);
+      return;
+    }
+
     if (!mapping) {
       this._relayDirect(req, res, rawHost, record);
       return;
@@ -254,7 +303,7 @@ class HttpProxy {
       port,
       method: req.method,
       path: reqPath,
-      headers: { ...req.headers },
+      headers: this._addVia({ ...req.headers }),
     };
     delete options.headers['proxy-connection'];
 
@@ -282,6 +331,11 @@ class HttpProxy {
     const hostname = rawHost.split(':')[0].toLowerCase();
     const mapping = this.findMapping(hostname);
     const record = this._recordRequest(req, res, hostname, true);
+
+    if (this._isLoop(req)) {
+      this._rejectLoop(res);
+      return;
+    }
 
     if (!mapping) {
       res.writeHead(502, { 'Content-Type': 'text/plain' });
@@ -372,6 +426,8 @@ class HttpProxy {
     };
     if (stripProxyConnectionHeader) delete options.headers['proxy-connection'];
     applyHeaderOverrides(options.headers, mapping.requestHeaders);
+    // After the overrides, so a mapping's custom headers can't drop it.
+    this._addVia(options.headers);
 
     const proxyReq = backendProto.request(options, (proxyRes) => {
       const headers = applyHeaderOverrides({ ...proxyRes.headers }, mapping.responseHeaders);
@@ -451,6 +507,11 @@ class HttpProxy {
   }
 
   _handleWebSocketUpgrade(req, clientSocket, head) {
+    if (this._isLoop(req)) {
+      this._rejectLoopedUpgrade(clientSocket);
+      return;
+    }
+
     const rawHost = req.headers.host || '';
     const hostname = rawHost.split(':')[0].toLowerCase();
     const mapping = this.findMapping(hostname);
@@ -461,7 +522,7 @@ class HttpProxy {
     }
 
     const serverSocket = net.connect(mapping.port, mapping.host, () => {
-      const headers = applyHeaderOverrides({ ...req.headers }, mapping.requestHeaders);
+      const headers = this._addVia(applyHeaderOverrides({ ...req.headers }, mapping.requestHeaders));
       const backendPath = rewritePath(mapping, req.url || '/');
       this._replayUpgrade(serverSocket, clientSocket, req, headers, backendPath, head);
     });
@@ -478,7 +539,7 @@ class HttpProxy {
     const port = parseInt(portStr, 10) || 80;
 
     const serverSocket = net.connect(port, hostname, () => {
-      this._replayUpgrade(serverSocket, clientSocket, req, req.headers, req.url || '/', head);
+      this._replayUpgrade(serverSocket, clientSocket, req, this._addVia({ ...req.headers }), req.url || '/', head);
     });
     this._trackTunnelSockets(clientSocket, serverSocket);
 

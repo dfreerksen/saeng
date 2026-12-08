@@ -51,6 +51,8 @@ The PAC file only ever sends *mapped* domains to Saeng's proxy — everything el
 
 A disabled mapping is excluded from `findMapping()`'s lookup table the same way an unmapped domain is, so requests to it are relayed to the literal `Host` header too, not to the disabled mapping's configured backend. Relayed plain-HTTP requests still go through `_recordRequest()` and appear in the request log like any mapped request (`_handleRequest` calls it before the mapping check); raw CONNECT tunnels are never logged, mapped or not, same as before this behavior existed.
 
+**Loop protection.** Because unmapped requests are relayed to whatever the `Host` header names, a request naming the proxy's own address (or a mapping whose backend is the proxy itself) would otherwise be forwarded back to Saeng forever. `HttpProxy` adds `viaToken` (`1.1 saeng-<random hex>`, unique per instance) to the `Via` header of everything it forwards — `_relayDirect`, `_continueRequest` (after `mapping.requestHeaders` overrides, so they can't drop it), and both WebSocket replay paths — and `_handleRequest`, `_handleDecryptedRequest`, and `_handleWebSocketUpgrade` answer `508 Loop Detected` to any request whose `Via` already contains that exact entry (logged with `error: 'request loop detected'`). Other proxies' and other Saeng instances' `Via` entries are preserved and don't trigger it.
+
 ### Ports
 
 - **8181** — PAC file server (fixed). Serves `/proxy.pac` dynamically from current mappings.

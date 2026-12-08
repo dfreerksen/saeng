@@ -1556,3 +1556,260 @@ describe('HttpProxy.updateMappings() — invalid stored domains', () => {
     expect(proxy.wildcards).toEqual([]);
   });
 });
+
+// Sends a raw WebSocket upgrade request and resolves with the first chunk of
+// whatever comes back (the status line + headers).
+function rawUpgrade(port, host, extraHeaders = '') {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, '127.0.0.1', () => {
+      socket.write(
+        `GET /chat HTTP/1.1\r\nHost: ${host}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n${extraHeaders}\r\n`
+      );
+    });
+    let data = '';
+    socket.on('data', (chunk) => { data += chunk; });
+    socket.on('end', () => resolve(data));
+    socket.on('close', () => resolve(data));
+    socket.on('error', reject);
+  });
+}
+
+describe('HttpProxy request loop protection', () => {
+  let proxy;
+  let backend;
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await proxy?.stop();
+    proxy = null;
+    if (backend) await stopBackend(backend);
+    backend = null;
+  });
+
+  describe('a Host header naming the proxy itself (unmapped passthrough)', () => {
+    it.each(['127.0.0.1', 'localhost'])('answers 508 after one hop instead of relaying to itself forever (%s)', async (address) => {
+      proxy = new HttpProxy(null);
+      const relaySpy = vi.spyOn(proxy, '_relayDirect');
+      await proxy.start([], { httpsEnabled: false });
+
+      const { statusCode, body } = await makeRequest(proxy.getPort(), { host: `${address}:${proxy.getPort()}` });
+
+      expect(statusCode).toBe(508);
+      expect(body).toBe('Saeng: request loop detected');
+      expect(relaySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('logs the refused hop as a 508 with a loop error, not an endless stream of entries', async () => {
+      const add = vi.fn();
+      proxy = new HttpProxy(null, { add });
+      await proxy.start([], { httpsEnabled: false });
+
+      await makeRequest(proxy.getPort(), { host: `127.0.0.1:${proxy.getPort()}` });
+      await vi.waitFor(() => expect(add).toHaveBeenCalledTimes(2));
+      await new Promise((r) => setTimeout(r, 100));
+
+      expect(add).toHaveBeenCalledTimes(2);
+      expect(add.mock.calls.map(([entry]) => entry.status)).toEqual([508, 508]);
+      expect(add.mock.calls[0][0].error).toBe('request loop detected');
+    });
+
+    it('refuses a looping request that carries a body', async () => {
+      proxy = new HttpProxy(null);
+      const relaySpy = vi.spyOn(proxy, '_relayDirect');
+      await proxy.start([], { httpsEnabled: false });
+
+      const { statusCode } = await makeRequest(proxy.getPort(), {
+        method: 'POST',
+        host: `127.0.0.1:${proxy.getPort()}`,
+        body: 'x'.repeat(256 * 1024),
+      });
+
+      expect(statusCode).toBe(508);
+      expect(relaySpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('answers 508 for a mapping whose backend is the proxy itself', async () => {
+    proxy = new HttpProxy(null);
+    const dispatchSpy = vi.spyOn(proxy, '_dispatch');
+    await proxy.start([], { httpsEnabled: false });
+    proxy.updateMappings([{ domain: 'myapp.local', host: '127.0.0.1', port: proxy.getPort(), enabled: true }]);
+
+    const { statusCode, body } = await makeRequest(proxy.getPort(), { host: 'myapp.local' });
+
+    expect(statusCode).toBe(508);
+    expect(body).toBe('Saeng: request loop detected');
+    expect(dispatchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a decrypted HTTPS request that has already passed through this proxy', () => {
+    proxy = new HttpProxy(null);
+    proxy.updateMappings([{ domain: 'myapp.local', port: 3000, enabled: true }]);
+    const dispatchSpy = vi.spyOn(proxy, '_dispatch');
+    const req = { headers: { host: 'myapp.local', via: proxy.viaToken }, url: '/' };
+    const res = { writeHead: vi.fn(), end: vi.fn() };
+
+    proxy._handleDecryptedRequest(req, res);
+
+    expect(res.writeHead).toHaveBeenCalledWith(508, expect.any(Object));
+    expect(res.end).toHaveBeenCalledWith('Saeng: request loop detected');
+    expect(dispatchSpy).not.toHaveBeenCalled();
+  });
+
+  describe('WebSocket upgrades', () => {
+    it('answers 508 after one hop for an upgrade whose Host names the proxy itself', async () => {
+      proxy = new HttpProxy(null);
+      const relaySpy = vi.spyOn(proxy, '_relayWebSocketUpgrade');
+      await proxy.start([], { httpsEnabled: false });
+
+      const response = await rawUpgrade(proxy.getPort(), `127.0.0.1:${proxy.getPort()}`);
+
+      expect(response.startsWith('HTTP/1.1 508 Loop Detected')).toBe(true);
+      expect(response).toContain('Saeng: request loop detected');
+      expect(relaySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('answers 508 for an upgrade to a mapping whose backend is the proxy itself', async () => {
+      proxy = new HttpProxy(null);
+      await proxy.start([], { httpsEnabled: false });
+      proxy.updateMappings([{ domain: 'ws.local', host: '127.0.0.1', port: proxy.getPort(), enabled: true }]);
+
+      const response = await rawUpgrade(proxy.getPort(), 'ws.local');
+
+      expect(response.startsWith('HTTP/1.1 508 Loop Detected')).toBe(true);
+    });
+
+    it('never opens a backend connection for an upgrade already carrying this proxy\'s Via entry', () => {
+      proxy = new HttpProxy(null);
+      const clientSocket = makeMockSocket();
+      vi.spyOn(net, 'connect');
+
+      proxy._handleWebSocketUpgrade(
+        { headers: { host: 'unknown.local', via: `1.1 upstream, ${proxy.viaToken}` }, method: 'GET', url: '/', httpVersion: '1.1' },
+        clientSocket,
+        Buffer.alloc(0)
+      );
+
+      expect(net.connect).not.toHaveBeenCalled();
+      expect(clientSocket.end).toHaveBeenCalledWith(expect.stringMatching(/^HTTP\/1\.1 508 Loop Detected/));
+    });
+
+    it.each([
+      ['unmapped (passthrough)', []],
+      ['mapped', [{ domain: 'ws.local', port: 9000, host: '127.0.0.1', enabled: true, requestHeaders: [] }]],
+    ])('adds this proxy\'s Via entry when replaying a %s upgrade', async (_label, mappings) => {
+      proxy = new HttpProxy(null);
+      proxy.updateMappings(mappings);
+      const clientSocket = makeMockSocket();
+      const serverSocket = makeMockSocket();
+      vi.spyOn(net, 'connect').mockImplementation((port, host, cb) => {
+        process.nextTick(cb);
+        return serverSocket;
+      });
+
+      proxy._handleWebSocketUpgrade(
+        { headers: { host: 'ws.local', via: '1.1 upstream' }, method: 'GET', url: '/', httpVersion: '1.1' },
+        clientSocket,
+        Buffer.alloc(0)
+      );
+      await new Promise((r) => process.nextTick(r));
+
+      expect(writtenText(serverSocket)).toContain(`via: 1.1 upstream, ${proxy.viaToken}\r\n`);
+    });
+  });
+
+  describe('Via header on forwarded requests', () => {
+    it('adds this proxy\'s entry for a mapped request, keeping upstream entries', async () => {
+      backend = await startEchoBackend();
+      proxy = new HttpProxy(null);
+      await proxy.start(
+        [{ domain: 'myapp.local', host: '127.0.0.1', port: backend.address().port, enabled: true }],
+        { httpsEnabled: false }
+      );
+
+      const req = http.request({
+        hostname: '127.0.0.1', port: proxy.getPort(), path: '/', headers: { Host: 'myapp.local', Via: '1.1 upstream' },
+      });
+      const received = await new Promise((resolve, reject) => {
+        req.on('response', (res) => {
+          let body = '';
+          res.on('data', (c) => (body += c));
+          res.on('end', () => resolve(JSON.parse(body)));
+        });
+        req.on('error', reject);
+        req.end();
+      });
+
+      expect(received.via).toBe(`1.1 upstream, ${proxy.viaToken}`);
+    });
+
+    it('adds this proxy\'s entry for a relayed (unmapped) request', async () => {
+      backend = await startEchoBackend();
+      proxy = new HttpProxy(null);
+      await proxy.start([], { httpsEnabled: false });
+
+      const { body } = await makeRequest(proxy.getPort(), { host: `127.0.0.1:${backend.address().port}` });
+
+      expect(JSON.parse(body).via).toBe(proxy.viaToken);
+    });
+
+    it('keeps its entry even when a mapping overrides the Via header', async () => {
+      backend = await startEchoBackend();
+      proxy = new HttpProxy(null);
+      await proxy.start(
+        [{
+          domain: 'myapp.local',
+          host: '127.0.0.1',
+          port: backend.address().port,
+          enabled: true,
+          requestHeaders: [{ name: 'Via', value: '1.0 custom' }],
+        }],
+        { httpsEnabled: false }
+      );
+
+      const { body } = await makeRequest(proxy.getPort(), { host: 'myapp.local' });
+
+      expect(JSON.parse(body).via).toBe(`1.0 custom, ${proxy.viaToken}`);
+    });
+  });
+
+  describe('requests that are not loops', () => {
+    it('still forwards a request that went through a different Saeng instance', async () => {
+      backend = await startBackend('ok');
+      proxy = new HttpProxy(null);
+      const other = new HttpProxy(null);
+      expect(other.viaToken).not.toBe(proxy.viaToken);
+      await proxy.start(
+        [{ domain: 'myapp.local', host: '127.0.0.1', port: backend.address().port, enabled: true }],
+        { httpsEnabled: false }
+      );
+
+      const req = http.request({
+        hostname: '127.0.0.1', port: proxy.getPort(), path: '/', headers: { Host: 'myapp.local', Via: other.viaToken },
+      });
+      const statusCode = await new Promise((resolve, reject) => {
+        req.on('response', (res) => { res.resume(); resolve(res.statusCode); });
+        req.on('error', reject);
+        req.end();
+      });
+
+      expect(statusCode).toBe(200);
+    });
+
+    it.each([
+      (token) => `${token}0`,
+      (token) => `x${token}`,
+      (token) => token.replace('1.1 ', '1.0 '),
+    ])('does not treat a near-miss Via value as a loop (%#)', (makeVia) => {
+      proxy = new HttpProxy(null);
+      expect(proxy._isLoop({ headers: { via: makeVia(proxy.viaToken) } })).toBe(false);
+    });
+
+    it('recognizes its own entry anywhere in a multi-proxy Via chain', () => {
+      proxy = new HttpProxy(null);
+      expect(proxy._isLoop({ headers: { via: `1.1 a, ${proxy.viaToken}, 1.1 b` } })).toBe(true);
+      expect(proxy._isLoop({ headers: { via: `1.1 a,${proxy.viaToken}` } })).toBe(true);
+      expect(proxy._isLoop({ headers: {} })).toBe(false);
+    });
+  });
+});
