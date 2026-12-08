@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
 import http from 'http';
 import net from 'net';
 import tls from 'tls';
@@ -1812,4 +1812,112 @@ describe('HttpProxy request loop protection', () => {
       expect(proxy._isLoop({ headers: {} })).toBe(false);
     });
   });
+});
+
+// Opens a CONNECT tunnel through the proxy, starts TLS with the given SNI
+// name, and resolves with the CN of the certificate the proxy served.
+function servedCertCN(proxyPort, connectTarget, servername) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('TLS handshake timed out')), 15_000);
+    const connectReq = http.request({ hostname: '127.0.0.1', port: proxyPort, method: 'CONNECT', path: connectTarget });
+    connectReq.on('connect', (res, socket) => {
+      const tlsSocket = tls.connect({ socket, servername, rejectUnauthorized: false }, () => {
+        clearTimeout(timer);
+        const cn = tlsSocket.getPeerCertificate().subject.CN;
+        tlsSocket.destroy();
+        resolve(cn);
+      });
+      tlsSocket.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+    connectReq.on('error', reject);
+    connectReq.end();
+  });
+}
+
+describe('HttpProxy HTTPS MITM — which names get a certificate', () => {
+  // certDir sits in its own parent so files written outside it are detectable.
+  let parentDir;
+  let certDir;
+  let certManager;
+  let proxy;
+  let proxyPort;
+  let getCertSpy;
+
+  beforeAll(async () => {
+    parentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'saeng-proxy-sni-'));
+    certDir = path.join(parentDir, 'certs');
+    CertManager.instance = null;
+    certManager = CertManager.getInstance(certDir);
+    proxy = new HttpProxy(certManager);
+    // Nothing listens on these backends; only the TLS handshake is exercised.
+    proxyPort = await proxy.start(
+      [
+        { domain: 'secure.local', port: 1, enabled: true },
+        { domain: '*.wild.local', port: 1, enabled: true },
+        { domain: 'disabled.local', port: 1, enabled: false },
+      ],
+      { httpsEnabled: true }
+    );
+  }, 30_000);
+
+  beforeEach(() => {
+    getCertSpy = vi.spyOn(certManager, 'getCert');
+  });
+
+  afterEach(() => {
+    getCertSpy.mockRestore();
+  });
+
+  afterAll(async () => {
+    await proxy?.stop();
+    CertManager.instance = null;
+    fs.rmSync(parentDir, { recursive: true, force: true });
+  });
+
+  function certFiles() {
+    return fs.readdirSync(certDir).filter((f) => f.endsWith('.crt') || f.endsWith('.key')).sort();
+  }
+
+  it.each([
+    ['secure.local', 'secure.local'],
+    ['Secure.LOCAL', 'secure.local'],
+    ['api.wild.local', 'api.wild.local'],
+  ])('issues a certificate for the mapped name %j', async (servername, expectedCN) => {
+    expect(await servedCertCN(proxyPort, 'secure.local:443', servername)).toBe(expectedCN);
+    expect(certFiles()).toContain(`${expectedCN}.crt`);
+  }, 30_000);
+
+  it.each(['bank.example', 'mail.google.com', 'disabled.local', 'wild.local', 'x.secure.local'])(
+    'serves only the default certificate for the unmapped name %j and generates nothing',
+    async (servername) => {
+      const before = certFiles();
+      expect(await servedCertCN(proxyPort, 'secure.local:443', servername)).toBe('saeng.internal');
+      expect(getCertSpy).not.toHaveBeenCalled();
+      expect(certFiles()).toEqual(before);
+    },
+    30_000,
+  );
+
+  it.each(['../pwned', '../../../../../../../../tmp/saeng-sni-pwned', '..\\pwned', 'a/b'])(
+    'never writes outside certDir for the SNI name %j',
+    async (servername) => {
+      const parentBefore = fs.readdirSync(parentDir).sort();
+      expect(await servedCertCN(proxyPort, 'secure.local:443', servername)).toBe('saeng.internal');
+      expect(getCertSpy).not.toHaveBeenCalled();
+      expect(fs.readdirSync(parentDir).sort()).toEqual(parentBefore);
+      expect(fs.existsSync('/tmp/saeng-sni-pwned.crt')).toBe(false);
+      expect(certFiles().some((f) => f.includes('pwned'))).toBe(false);
+    },
+    30_000,
+  );
+
+  it('does not run key generation for a flood of made-up names', async () => {
+    for (let i = 0; i < 20; i++) {
+      expect(await servedCertCN(proxyPort, 'secure.local:443', `made-up-${i}.example`)).toBe('saeng.internal');
+    }
+    expect(getCertSpy).not.toHaveBeenCalled();
+  }, 60_000);
 });

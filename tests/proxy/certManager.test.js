@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
-import { CertManager } from '../../src/proxy/certManager.js';
+import { CertManager, isCertHostname } from '../../src/proxy/certManager.js';
 import forge from 'node-forge';
 import fs from 'fs';
 import os from 'os';
@@ -237,5 +237,100 @@ describe('CertManager.deleteCA() / regenerateCA()', () => {
     expect(expiry).not.toBeNull();
     expect(new Date(expiry).getTime()).toBeGreaterThan(Date.now());
     expect(manager.getCACertPem()).not.toBe(oldPem);
+  }, 30_000);
+});
+
+// Names that must never become a file path in certDir: path traversal,
+// separators, and anything else that isn't a plain DNS hostname.
+const INVALID_CERT_HOSTNAMES = [
+  '../pwned',
+  '../../../../tmp/pwned',
+  '..',
+  '.',
+  '',
+  'a/b.local',
+  'a\\b.local',
+  '..\\..\\pwned',
+  'x.local\0',
+  'x.local/../../pwned',
+  'a..b.local',
+  '.local',
+  'app.local.',
+  '*.myapp.local',
+  '-app.local',
+  'app_1.local',
+  '::1',
+  '[::1]',
+  'host:443',
+  'my app.local',
+  `${'a'.repeat(64)}.local`,
+  `${'a.'.repeat(127)}local`,
+];
+
+describe('isCertHostname()', () => {
+  it.each(['secure.local', 'api.myapp.local', 'saeng.internal', 'localhost', '127.0.0.1', `${'a'.repeat(63)}.local`])(
+    'accepts %j',
+    (hostname) => {
+      expect(isCertHostname(hostname)).toBe(true);
+    },
+  );
+
+  it.each([...INVALID_CERT_HOSTNAMES, 'Secure.local', undefined, null, 42, {}])('refuses %j', (hostname) => {
+    expect(isCertHostname(hostname)).toBe(false);
+  });
+});
+
+describe('CertManager — invalid hostnames never reach the filesystem', () => {
+  // certDir lives in its own parent so writes that escape it can be detected.
+  let parentDir;
+  let isolatedDir;
+  let isolated;
+
+  function snapshot(dir) {
+    return fs.readdirSync(dir, { recursive: true }).sort();
+  }
+
+  beforeAll(async () => {
+    parentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'saeng-cert-escape-'));
+    isolatedDir = path.join(parentDir, 'certs');
+    // Reuse the shared CA so no extra CA keygen is needed.
+    fs.mkdirSync(isolatedDir);
+    fs.copyFileSync(path.join(certDir, 'ca.crt'), path.join(isolatedDir, 'ca.crt'));
+    fs.copyFileSync(path.join(certDir, 'ca.key'), path.join(isolatedDir, 'ca.key'));
+    isolated = new CertManager(isolatedDir);
+  });
+
+  afterAll(() => {
+    fs.rmSync(parentDir, { recursive: true, force: true });
+  });
+
+  it.each(INVALID_CERT_HOSTNAMES)('getCert(%j) rejects without writing anything', async (hostname) => {
+    const before = snapshot(parentDir);
+    await expect(isolated.getCert(hostname)).rejects.toThrow(/Invalid certificate hostname/);
+    expect(snapshot(parentDir)).toEqual(before);
+    expect(isolated.cache.size).toBe(0);
+    expect(isolated.pending.size).toBe(0);
+  });
+
+  it.each([undefined, null, 42, {}])('getCert(%j) rejects a non-string hostname', async (hostname) => {
+    await expect(isolated.getCert(hostname)).rejects.toThrow(/Invalid certificate hostname/);
+  });
+
+  it.each(['../ca', '../../pwned', 'a/b.local'])('purgeCert(%j) throws instead of deleting outside certDir', (hostname) => {
+    // A file purgeCert('../ca') would have resolved to, outside certDir.
+    fs.writeFileSync(path.join(parentDir, 'ca.crt'), 'decoy');
+    expect(() => isolated.purgeCert(hostname)).toThrow(/Invalid certificate hostname/);
+    expect(fs.readFileSync(path.join(parentDir, 'ca.crt'), 'utf8')).toBe('decoy');
+    expect(fs.existsSync(path.join(isolatedDir, 'ca.crt'))).toBe(true);
+    fs.unlinkSync(path.join(parentDir, 'ca.crt'));
+  });
+
+  it('treats hostnames case-insensitively, sharing one cert and one pair of files', async () => {
+    const lower = await isolated.getCert('mixedcase.local');
+    const mixed = await isolated.getCert('MixedCase.LOCAL');
+    expect(mixed).toBe(lower);
+    expect(fs.readdirSync(isolatedDir).filter((f) => f.startsWith('mixedcase.local')).sort())
+      .toEqual(['mixedcase.local.crt', 'mixedcase.local.key']);
+    expect(fs.readdirSync(isolatedDir).some((f) => /MixedCase/.test(f))).toBe(false);
   }, 30_000);
 });

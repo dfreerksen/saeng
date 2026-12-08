@@ -8,6 +8,31 @@ const generateKeyPairAsync = promisify(generateKeyPair);
 
 const CA_LIFETIME_YEARS = 10;
 
+// One DNS label: letters/digits/hyphens, no leading/trailing hyphen, 1-63 chars.
+const HOSTNAME_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const MAX_HOSTNAME_LENGTH = 253;
+
+// Whether `hostname` (already lowercased) is a plain DNS hostname. Leaf certs
+// are saved as `<hostname>.crt`/`.key` in certDir, and the name can come from
+// a TLS client's SNI, so anything else (`..`, `/`, `\`, NUL, wildcards, IP
+// literals with `:`) is refused before it can reach a file path.
+function isCertHostname(hostname) {
+  return typeof hostname === 'string' &&
+    hostname.length <= MAX_HOSTNAME_LENGTH &&
+    hostname.split('.').every((label) => HOSTNAME_LABEL.test(label));
+}
+
+// Lowercases a requested leaf-cert hostname and throws unless it passes
+// isCertHostname. Every method that turns a hostname into a file path in
+// certDir goes through this.
+function certHostname(requested) {
+  const hostname = typeof requested === 'string' ? requested.toLowerCase() : requested;
+  if (!isCertHostname(hostname)) {
+    throw new Error(`Invalid certificate hostname ${JSON.stringify(String(requested))}`);
+  }
+  return hostname;
+}
+
 // Generates a 2048-bit RSA keypair with node:crypto (native OpenSSL on the
 // libuv threadpool — off the main thread) and converts the result to
 // node-forge key objects for cert building/signing. node-forge's own
@@ -124,8 +149,11 @@ class CertManager {
   }
 
   // Returns { cert, key } PEMs for a hostname, generating a leaf cert on
-  // first use. Async because leaf keygen runs off the main thread.
-  async getCert(hostname) {
+  // first use. Async because leaf keygen runs off the main thread. Rejects
+  // for anything that isn't a plain DNS hostname (see isCertHostname).
+  async getCert(requestedHostname) {
+    const hostname = certHostname(requestedHostname);
+
     if (this.cache.has(hostname)) {
       return this.cache.get(hostname);
     }
@@ -235,7 +263,10 @@ class CertManager {
     return result;
   }
 
-  purgeCert(hostname) {
+  // Throws for an invalid hostname (see certHostname) rather than deleting
+  // whatever path it would resolve to.
+  purgeCert(requestedHostname) {
+    const hostname = certHostname(requestedHostname);
     this.cache.delete(hostname);
     const certPath = path.join(this.certDir, `${hostname}.crt`);
     const keyPath = path.join(this.certDir, `${hostname}.key`);
@@ -275,4 +306,4 @@ class CertManager {
   }
 }
 
-export { CertManager };
+export { isCertHostname, CertManager };

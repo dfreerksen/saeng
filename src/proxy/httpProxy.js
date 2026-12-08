@@ -117,7 +117,17 @@ class HttpProxy {
       {
         cert: defaultCert.cert,
         key: defaultCert.key,
-        SNICallback: (hostname, cb) => {
+        SNICallback: (servername, cb) => {
+          // Only issue certs for names Saeng is actually serving. Any other
+          // name a client asks for gets the default (saeng.internal) cert,
+          // which no client will accept for it, rather than a freshly
+          // CA-signed cert for an arbitrary site (and a new RSA keygen per
+          // made-up name).
+          const hostname = servername.toLowerCase();
+          if (!this.findMapping(hostname)) {
+            cb(null, undefined);
+            return;
+          }
           this.certManager.getCert(hostname)
             .then((certData) =>
               cb(null, tls.createSecureContext({ cert: certData.cert, key: certData.key }))
