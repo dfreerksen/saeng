@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.32.0] - 2026-12-09
+
+### Added
+
+- Mappings with an invalid domain (for example from a hand-edited `config.json`) are now flagged with a warning icon in the Mappings view
+- Linux install instructions for AppImage and `.deb` packages
+
+### Changed
+
+- Smaller downloads: packaged builds now ship a minified renderer and only the files the app needs at runtime
+
+### Fixed
+
+- On Windows, trusting or removing the CA certificate now reports an error when `certutil` fails, instead of always reporting success
+- A malformed host or port in a proxied request now gets a `400` response instead of crashing the app
+- A request that would loop back through Saeng (for example a `Host` pointing at the proxy itself) is now stopped with `508 Loop Detected` instead of being forwarded forever
+
+### Security
+
+- Mapping domains are validated (only `.local`, `.test`, `.localhost`, `.self`, `.co.local` and `.co.test` names) and escaped when written into the PAC file, so a domain can't inject code into it or route a real public site through Saeng
+- Saeng only issues HTTPS certificates for domains you've mapped and enabled, so other local programs can't make it mint trusted certificates for arbitrary sites
+- On Windows, the CA certificate path is passed to the elevated `certutil` command safely, so unusual characters in a user folder name can't break or inject into it
+- Links opened from the app only open `http:`/`https:` URLs in your browser, and the app window can't be navigated away from Saeng's own pages
+- The packaged app has Electron fuses set so it can't be used to run arbitrary code with Saeng's permissions, and only loads its own integrity-checked code
+
+[1.32.0]: https://github.com/dfreerksen/saeng/releases/tag/v1.32.0
+
 ## [1.31.0] - 2026-11-07
 
 ### Fixed
