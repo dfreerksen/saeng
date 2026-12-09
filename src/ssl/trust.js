@@ -16,8 +16,18 @@ const CERT_PATH_ENV = 'SAENG_CA_CERT_PATH';
 // elevated. The script text never contains the path itself. Windows paths
 // can't contain `"`, so wrapping the path in double quotes on certutil's
 // command line keeps one that has spaces in it a single argument.
+//
+// Start-Process doesn't fail when the process it starts does, so the script
+// checks certutil's exit code itself: on failure it writes the code (as hex,
+// the form Windows documents certutil errors in, e.g. 0x80092004) to stderr
+// and exits 1, which makes execFile reject. A declined elevation prompt makes
+// Start-Process itself throw, which also exits non-zero. If PowerShell ever
+// reports no exit code at all, it's treated as success, as before.
 function elevatedCertutilScript(certutilArgs) {
-  return `Start-Process certutil -ArgumentList ('${certutilArgs} "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait`;
+  return [
+    `$certutil = Start-Process certutil -ArgumentList ('${certutilArgs} "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait -PassThru`,
+    `if ($null -ne $certutil.ExitCode -and $certutil.ExitCode -ne 0) { [Console]::Error.WriteLine(('certutil failed with exit code 0x{0:X8}' -f $certutil.ExitCode)); exit 1 }`,
+  ].join('; ');
 }
 
 function runElevatedCertutil(certutilArgs, certPath) {
@@ -69,7 +79,7 @@ async function trustCA(certPath) {
       return { success: true, message: t('flash.ca.trust.success') };
     } catch (err) {
       console.error('Failed to trust CA on macOS:', err);
-      const msg = err.stderr || err.message || 'Unknown error';
+      const msg = String(err.stderr || err.message || 'Unknown error').trim();
       return { success: false, message: t('flash.ca.trust.mac', { error: msg }) };
     }
   } else if (process.platform === 'win32') {
@@ -79,7 +89,7 @@ async function trustCA(certPath) {
       return { success: true, message: t('flash.ca.trust.success') };
     } catch (err) {
       console.error('Failed to trust CA on Windows:', err);
-      const msg = err.stderr || err.message || 'Unknown error';
+      const msg = String(err.stderr || err.message || 'Unknown error').trim();
       return { success: false, message: t('flash.ca.trust.windows', { error: msg }) };
     }
   } else if (process.platform === 'linux') {

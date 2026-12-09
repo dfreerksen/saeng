@@ -12,6 +12,7 @@ vi.mock('child_process', async () => {
 });
 
 import { trustCA, untrustCA, elevatedCertutilScript, CERT_PATH_ENV } from '../../src/ssl/trust.js';
+import * as i18n from '../../src/i18n/i18n.js';
 
 const ORIGINAL_PLATFORM = process.platform;
 
@@ -52,10 +53,24 @@ afterEach(() => {
 });
 
 describe('elevatedCertutilScript()', () => {
+  const script = elevatedCertutilScript('-addstore -f "ROOT"');
+
   it('reads the cert path from the environment instead of embedding it', () => {
-    expect(elevatedCertutilScript('-addstore -f "ROOT"')).toBe(
-      `Start-Process certutil -ArgumentList ('-addstore -f "ROOT" "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait`
+    expect(script).toContain(
+      `Start-Process certutil -ArgumentList ('-addstore -f "ROOT" "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait -PassThru`
     );
+  });
+
+  it('fails (exit 1, message on stderr) when certutil itself exits non-zero', () => {
+    expect(script).toBe(
+      `$certutil = Start-Process certutil -ArgumentList ('-addstore -f "ROOT" "' + $env:${CERT_PATH_ENV} + '"') -Verb RunAs -Wait -PassThru; `
+      + 'if ($null -ne $certutil.ExitCode -and $certutil.ExitCode -ne 0) { '
+      + "[Console]::Error.WriteLine(('certutil failed with exit code 0x{0:X8}' -f $certutil.ExitCode)); exit 1 }"
+    );
+  });
+
+  it('treats a missing exit code as success rather than a false failure', () => {
+    expect(script).toContain('$null -ne $certutil.ExitCode -and');
   });
 });
 
@@ -98,6 +113,38 @@ describe.each(OPERATIONS)('%s() on Windows', (_name, operation, certutilArgs) =>
     execAsyncMock.mockRejectedValue(Object.assign(new Error('declined'), { stderr: 'The operation was canceled by the user.' }));
     const result = await operation('C:\\Users\\me\\ca.crt');
     expect(result.success).toBe(false);
+  });
+
+  it('reports failure when certutil exits non-zero after the prompt is approved', async () => {
+    // What the script does in that case: stderr message, then exit 1.
+    execAsyncMock.mockRejectedValue(Object.assign(new Error('Command failed: powershell.exe'), {
+      code: 1,
+      stderr: 'certutil failed with exit code 0x80092004\r\n',
+    }));
+    const result = await operation('C:\\Users\\me\\ca.crt');
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('trustCA() on Windows — error message', () => {
+  beforeEach(() => {
+    setPlatform('win32');
+    i18n.load('en');
+  });
+
+  it('shows certutil\'s exit code in the failure message, without a trailing line break', async () => {
+    execAsyncMock.mockRejectedValue(Object.assign(new Error('Command failed: powershell.exe'), {
+      code: 1,
+      stderr: 'certutil failed with exit code 0x80092004\r\n',
+    }));
+    const result = await trustCA('C:\\Users\\me\\ca.crt');
+    expect(result).toEqual({ success: false, message: 'Failed to trust CA: certutil failed with exit code 0x80092004' });
+  });
+
+  it('falls back to the error message when PowerShell wrote nothing to stderr', async () => {
+    execAsyncMock.mockRejectedValue(Object.assign(new Error('spawn powershell.exe ENOENT'), { stderr: '' }));
+    const result = await trustCA('C:\\Users\\me\\ca.crt');
+    expect(result).toEqual({ success: false, message: 'Failed to trust CA: spawn powershell.exe ENOENT' });
   });
 });
 

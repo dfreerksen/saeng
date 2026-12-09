@@ -4,6 +4,8 @@ on:
   release:
     types: [published]
 
+# The built-in job token (github.token) uploads the release assets, so it
+# needs write access to repo contents. It expires when the job ends.
 permissions:
   contents: write
 
@@ -34,12 +36,12 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Upload release assets
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ github.token }}
           files: |
             dist/Saeng-*.dmg
             dist/Saeng-*.dmg.blockmap
@@ -67,12 +69,12 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Upload release assets
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ github.token }}
           files: |
             dist/Saeng-*.exe
             dist/Saeng-*.exe.blockmap
@@ -100,12 +102,12 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Upload release assets
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ github.token }}
           files: |
             dist/Saeng-*.AppImage
             dist/*.deb
