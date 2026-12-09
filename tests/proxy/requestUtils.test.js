@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyHeaderOverrides, rewritePath, toPathWithQuery } from '../../src/proxy/requestUtils.js';
+import { applyHeaderOverrides, parseHostPort, rewritePath, toPathWithQuery } from '../../src/proxy/requestUtils.js';
 
 describe('applyHeaderOverrides()', () => {
   it('sets a new header when it does not already exist', () => {
@@ -127,5 +127,62 @@ describe('toPathWithQuery()', () => {
 
   it('returns an unparsable absolute-form URL unchanged', () => {
     expect(toPathWithQuery('http://')).toBe('http://');
+  });
+});
+
+describe('parseHostPort()', () => {
+  it.each([
+    ['example.com', 80, { hostname: 'example.com', port: 80 }],
+    ['example.com:8080', 80, { hostname: 'example.com', port: 8080 }],
+    ['Example.COM:443', 80, { hostname: 'example.com', port: 443 }],
+    ['myapp.local', 443, { hostname: 'myapp.local', port: 443 }],
+    ['example.com:', 80, { hostname: 'example.com', port: 80 }],
+    ['[::1]:', 80, { hostname: '::1', port: 80 }],
+    ['127.0.0.1:3000', 80, { hostname: '127.0.0.1', port: 3000 }],
+    ['[::1]', 80, { hostname: '::1', port: 80 }],
+    ['[::1]:443', 80, { hostname: '::1', port: 443 }],
+    ['[2001:DB8::1]:8443', 80, { hostname: '2001:db8::1', port: 8443 }],
+    ['[::ffff:127.0.0.1]:80', 443, { hostname: '::ffff:127.0.0.1', port: 80 }],
+    ['::1', 443, { hostname: '::1', port: 443 }],
+    ['2001:db8::1', 443, { hostname: '2001:db8::1', port: 443 }],
+    ['example.com:1', 80, { hostname: 'example.com', port: 1 }],
+    ['example.com:65535', 80, { hostname: 'example.com', port: 65535 }],
+    ['  example.com:81  ', 80, { hostname: 'example.com', port: 81 }],
+  ])('parses %j', (authority, defaultPort, expected) => {
+    expect(parseHostPort(authority, defaultPort)).toEqual(expected);
+  });
+
+  it.each([
+    ['', 'empty'],
+    [':443', 'no host'],
+    ['[]:443', 'empty brackets'],
+    ['example.com:0', 'port 0'],
+    ['example.com:65536', 'port above 65535'],
+    ['example.com:70000', 'port above 65535'],
+    ['example.com:99999999999', 'huge port'],
+    ['example.com:-1', 'negative port'],
+    ['example.com:abc', 'non-numeric port'],
+    ['example.com:80abc', 'trailing junk in port'],
+    ['example.com:4.43', 'fractional port'],
+    ['example.com:0x50', 'hex port'],
+    ['example.com: 80', 'space in port'],
+    ['example.com:80:81', 'two ports'],
+    ['[::1', 'unclosed bracket'],
+    ['[::1]x', 'junk after bracket'],
+    ['[example.com]:80', 'brackets around a hostname'],
+    ['[127.0.0.1]:80', 'brackets around IPv4'],
+    ['a:b:c', 'several colons'],
+  ])('rejects %j (%s)', (authority) => {
+    expect(parseHostPort(authority, 80)).toBeNull();
+  });
+
+  it('reads an unbracketed value that is a valid IPv6 address as the address, not host:port', () => {
+    // ::1:443 is the address 0:0:0:0:0:0:1:443. This ambiguity is why an IPv6
+    // address must be bracketed when a port follows it.
+    expect(parseHostPort('::1:443', 80)).toEqual({ hostname: '::1:443', port: 80 });
+  });
+
+  it.each([undefined, null, 42, {}, ['example.com']])('rejects the non-string %j', (authority) => {
+    expect(parseHostPort(authority, 80)).toBeNull();
   });
 });

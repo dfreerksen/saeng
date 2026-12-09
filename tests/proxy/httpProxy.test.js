@@ -1921,3 +1921,204 @@ describe('HttpProxy HTTPS MITM — which names get a certificate', () => {
     expect(getCertSpy).not.toHaveBeenCalled();
   }, 60_000);
 });
+
+// Writes raw bytes to the proxy and resolves with everything it sends back
+// before closing (or after `ms`, whichever comes first).
+function rawExchange(port, text, ms = 2000) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, '127.0.0.1', () => socket.write(text));
+    let data = '';
+    const timer = setTimeout(() => { socket.destroy(); resolve(data); }, ms);
+    socket.on('data', (chunk) => { data += chunk; });
+    socket.on('close', () => { clearTimeout(timer); resolve(data); });
+    socket.on('error', (err) => { clearTimeout(timer); if (data) resolve(data); else reject(err); });
+  });
+}
+
+const statusLine = (response) => response.split('\r\n')[0];
+
+describe('HttpProxy — malformed hosts and ports', () => {
+  let proxy;
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await proxy?.stop();
+    proxy = null;
+  });
+
+  async function startProxy(mappings = []) {
+    proxy = new HttpProxy(null);
+    await proxy.start(mappings, { httpsEnabled: false });
+    return proxy.getPort();
+  }
+
+  it.each([
+    'example.com:70000',
+    'example.com:65536',
+    'example.com:0',
+    'example.com:abc',
+    'example.com:80:81',
+    ':443',
+    '[::1',
+    '[example.com]:443',
+  ])('answers 400 to CONNECT %j instead of crashing', async (target) => {
+    const port = await startProxy();
+    const tunnelSpy = vi.spyOn(proxy, '_tunnelRaw');
+
+    const response = await rawExchange(port, `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`);
+
+    expect(statusLine(response)).toBe('HTTP/1.1 400 Bad Request');
+    expect(response).toContain('Saeng: invalid host or port');
+    expect(tunnelSpy).not.toHaveBeenCalled();
+  });
+
+  it.each(['example.com:70000', 'example.com:abc', ':80', '[::1', ''])(
+    'answers 400 to a plain request with Host %j instead of relaying it',
+    async (host) => {
+      const port = await startProxy();
+      const relaySpy = vi.spyOn(proxy, '_relayDirect');
+
+      const response = await rawExchange(port, `GET / HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`);
+
+      expect(statusLine(response)).toBe('HTTP/1.1 400 Bad Request');
+      expect(relaySpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['example.com:70000', 'example.com:abc', ':80'])(
+    'answers 400 to a WebSocket upgrade with Host %j',
+    async (host) => {
+      const port = await startProxy();
+      const relaySpy = vi.spyOn(proxy, '_relayWebSocketUpgrade');
+
+      const response = await rawExchange(
+        port,
+        `GET /chat HTTP/1.1\r\nHost: ${host}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n`,
+      );
+
+      expect(statusLine(response)).toBe('HTTP/1.1 400 Bad Request');
+      expect(relaySpy).not.toHaveBeenCalled();
+    },
+  );
+
+  it('logs a malformed Host as a 400 with an error', async () => {
+    const add = vi.fn();
+    proxy = new HttpProxy(null, { add });
+    await proxy.start([], { httpsEnabled: false });
+
+    await rawExchange(proxy.getPort(), 'GET / HTTP/1.1\r\nHost: example.com:70000\r\nConnection: close\r\n\r\n');
+
+    await vi.waitFor(() => expect(add).toHaveBeenCalledTimes(1));
+    expect(add.mock.calls[0][0]).toMatchObject({ status: 400, error: 'invalid host or port' });
+  });
+});
+
+describe('HttpProxy — IPv6 targets', () => {
+  let proxy;
+  let backend;
+
+  afterEach(async () => {
+    await proxy?.stop();
+    proxy = null;
+    await new Promise((r) => (backend ? backend.close(r) : r()));
+    backend = null;
+  });
+
+  it('relays a plain request whose Host is a bracketed IPv6 address', async () => {
+    backend = http.createServer((req, res) => res.end(`v6:${req.url}`));
+    await new Promise((r) => backend.listen(0, '::1', r));
+    proxy = new HttpProxy(null);
+    await proxy.start([], { httpsEnabled: false });
+
+    const { statusCode, body } = await makeRequest(proxy.getPort(), {
+      host: `[::1]:${backend.address().port}`,
+      path: '/hello',
+    });
+
+    expect(statusCode).toBe(200);
+    expect(body).toBe('v6:/hello');
+  });
+
+  it('tunnels CONNECT [::1]:port to an IPv6 backend', async () => {
+    backend = net.createServer((socket) => socket.on('data', (d) => socket.end(`echo:${d}`)));
+    await new Promise((r) => backend.listen(0, '::1', r));
+    proxy = new HttpProxy(null);
+    await proxy.start([], { httpsEnabled: false });
+    const target = `[::1]:${backend.address().port}`;
+
+    const response = await rawExchange(proxy.getPort(), `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\nping`);
+
+    expect(statusLine(response)).toBe('HTTP/1.1 200 Connection Established');
+    expect(response).toContain('echo:ping');
+  });
+
+  it('relays a WebSocket upgrade whose Host is a bracketed IPv6 address', async () => {
+    let received = '';
+    backend = net.createServer((socket) => socket.on('data', (d) => {
+      received += d;
+      socket.end('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
+    }));
+    await new Promise((r) => backend.listen(0, '::1', r));
+    proxy = new HttpProxy(null);
+    await proxy.start([], { httpsEnabled: false });
+
+    const response = await rawExchange(
+      proxy.getPort(),
+      `GET /chat HTTP/1.1\r\nHost: [::1]:${backend.address().port}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n`,
+    );
+
+    expect(statusLine(response)).toBe('HTTP/1.1 101 Switching Protocols');
+    expect(received).toContain('GET /chat HTTP/1.1');
+  });
+});
+
+describe('HttpProxy — unexpected errors fail one request, not the app', () => {
+  let proxy;
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await proxy?.stop();
+    proxy = null;
+  });
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('answers 500 when handling a plain request throws', async () => {
+    proxy = new HttpProxy(null);
+    await proxy.start([], { httpsEnabled: false });
+    vi.spyOn(proxy, '_relayDirect').mockImplementation(() => { throw new Error('boom'); });
+
+    const response = await rawExchange(proxy.getPort(), 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n');
+
+    expect(statusLine(response)).toBe('HTTP/1.1 500 Internal Server Error');
+    expect(console.error).toHaveBeenCalledWith('Saeng: request failed:', expect.any(Error));
+  });
+
+  it.each([
+    ['CONNECT', '_tunnelRaw', 'CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n'],
+    ['upgrade', '_relayWebSocketUpgrade', 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n'],
+  ])('closes the connection when handling a %s throws', async (label, method, text) => {
+    proxy = new HttpProxy(null);
+    await proxy.start([], { httpsEnabled: false });
+    vi.spyOn(proxy, method).mockImplementation(() => { throw new Error('boom'); });
+
+    const response = await rawExchange(proxy.getPort(), text);
+
+    expect(response).toBe('');
+    expect(console.error).toHaveBeenCalledWith(`Saeng: ${label} failed:`, expect.any(Error));
+  });
+
+  // A hand-edited config.json can hold a port the UI would never allow.
+  it('survives a mapping whose stored port is out of range (CONNECT)', async () => {
+    proxy = new HttpProxy(null);
+    await proxy.start([{ domain: 'broken.local', port: 70000, enabled: true }], { httpsEnabled: false });
+
+    await rawExchange(proxy.getPort(), 'CONNECT broken.local:443 HTTP/1.1\r\nHost: broken.local:443\r\n\r\n');
+    const { statusCode } = await makeRequest(proxy.getPort(), { host: 'broken.local' });
+
+    expect(statusCode).toBe(500);
+    expect(proxy.httpServer.listening).toBe(true);
+  });
+});

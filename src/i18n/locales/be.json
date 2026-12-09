@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "Выдаліць {domain}?",
   "mappings.table.mocksEnabled": "Мокі ўключаны для гэтага дамена",
   "mappings.table.pathRewrite": "Перазапіс шляху: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng ігнаруе гэта адлюстраванне, бо яго дамен несапраўдны. Адрэдагуйце або выдаліце яго.",
   "mappings.modals.export.title": "Экспартаваць адлюстраванні",
   "mappings.modals.export.description": "Выберыце, якія адлюстраванні ўключыць у файл экспарту.",
   "mappings.modals.export.selectAll": "Выбраць усё",

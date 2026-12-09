@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "Видалити {domain}?",
   "mappings.table.mocksEnabled": "Для цього домену увімкнено моки",
   "mappings.table.pathRewrite": "Переписування шляху: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng ігнорує це зіставлення, бо його домен недійсний. Відредагуйте або видаліть його.",
   "mappings.modals.export.title": "Експортувати зіставлення",
   "mappings.modals.export.description": "Виберіть, які зіставлення включити до експортованого файлу.",
   "mappings.modals.export.selectAll": "Вибрати все",

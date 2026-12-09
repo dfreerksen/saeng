@@ -38,6 +38,28 @@ jobs:
         if: success() || failure()
         run: npm run lint:css
 
+  audit:
+    name: Audit (production dependencies)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes with git, so don't leave the job's token in
+          # .git/config where later steps can read it.
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Fails on any known vulnerability in a dependency that ships in the
+      # app. Reads package-lock.json only, so no install is needed. Dev
+      # tooling (electron-builder, linters) is left out: it doesn't ship,
+      # and its findings often have no non-breaking fix.
+      - name: npm audit
+        run: npm audit --omit=dev
+
   test:
     name: Test
     runs-on: ubuntu-latest

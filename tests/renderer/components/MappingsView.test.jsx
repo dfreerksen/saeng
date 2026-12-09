@@ -458,3 +458,41 @@ describe('MappingsView — copy', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://myapp.local');
   });
 });
+
+describe('MappingsView — invalid domains', () => {
+  // Reachable only through a hand-edited or legacy config.json; the store
+  // refuses these domains and the proxy/PAC file ignore them.
+  it.each([
+    'mybank.com',
+    'x.local" || true) return "PROXY attacker.example:8080"; if ("',
+    '*.local',
+  ])('flags the stored domain %j as ignored', (domain) => {
+    const { container } = renderMappingsView({
+      mappings: [{ id: 'bad', domain, port: 443, https: false, enabled: true }],
+    });
+    const indicator = container.querySelector('.invalid-domain-indicator');
+    expect(indicator).toBeInTheDocument();
+    expect(indicator).toHaveAttribute('aria-label', 'mappings.table.invalidDomain');
+    // Still listed (so it can be edited or removed), just flagged.
+    expect(container.querySelector('.domain-cell')).toHaveTextContent(domain);
+  });
+
+  it('does not flag valid domains, including wildcards and every suffix', () => {
+    const { container } = renderMappingsView({
+      mappings: [
+        ...SAMPLE_MAPPINGS,
+        { id: '3', domain: '*.myapp.local', port: 5000, https: false, enabled: true },
+        { id: '4', domain: 'app.co.test', port: 5001, https: false, enabled: true },
+        { id: '5', domain: 'app.localhost', port: 5002, https: false, enabled: true },
+      ],
+    });
+    expect(container.querySelector('.invalid-domain-indicator')).not.toBeInTheDocument();
+  });
+
+  it('flags only the invalid mapping when valid and invalid ones are listed together', () => {
+    const { container } = renderMappingsView({
+      mappings: [...SAMPLE_MAPPINGS, { id: 'bad', domain: 'mybank.com', port: 443, https: true, enabled: true }],
+    });
+    expect(container.querySelectorAll('.invalid-domain-indicator')).toHaveLength(1);
+  });
+});

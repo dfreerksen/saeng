@@ -3,7 +3,7 @@ import https from 'https';
 import net from 'net';
 import tls from 'tls';
 import { randomBytes } from 'crypto';
-import { applyHeaderOverrides, rewritePath, toPathWithQuery } from './requestUtils.js';
+import { applyHeaderOverrides, parseHostPort, rewritePath, toPathWithQuery } from './requestUtils.js';
 import { compileMockRules, findMock } from './mockMatcher.js';
 import { serveMock } from './mockResponder.js';
 import { isValidMappingDomain } from '../domains.js';
@@ -19,6 +19,17 @@ const MAX_BODY_CAPTURE_BYTES = 64 * 1024;
 const MAX_MOCK_BODY_MATCH_BYTES = 1024 * 1024;
 
 const LOOP_DETECTED_MESSAGE = 'Saeng: request loop detected';
+const BAD_TARGET_MESSAGE = 'Saeng: invalid host or port';
+
+// Raw response for a socket-level request (CONNECT or WebSocket upgrade)
+// that has no ServerResponse to write to.
+function rawResponse(status, reason, body) {
+  return `HTTP/1.1 ${status} ${reason}\r\n`
+    + 'Content-Type: text/plain\r\n'
+    + `Content-Length: ${Buffer.byteLength(body)}\r\n`
+    + 'Connection: close\r\n\r\n'
+    + body;
+}
 
 // True when a comma-separated Via header value (Node joins repeated Via
 // headers with ', ') contains `token` as one of its entries.
@@ -138,11 +149,11 @@ class HttpProxy {
             });
         },
       },
-      (req, res) => this._handleDecryptedRequest(req, res)
+      (req, res) => this._guardRequest(req, res, () => this._handleDecryptedRequest(req, res))
     );
 
     this.internalHttpsServer.on('upgrade', (req, socket, head) =>
-      this._handleWebSocketUpgrade(req, socket, head)
+      this._guardSocket('upgrade', socket, () => this._handleWebSocketUpgrade(req, socket, head))
     );
 
     return new Promise((resolve, reject) => {
@@ -158,15 +169,15 @@ class HttpProxy {
   // don't care which port they land on.
   async _startHttpServer(port = 0) {
     this.httpServer = http.createServer((req, res) =>
-      this._handleRequest(req, res)
+      this._guardRequest(req, res, () => this._handleRequest(req, res))
     );
 
     this.httpServer.on('connect', (req, socket, head) =>
-      this._handleConnect(req, socket, head)
+      this._guardSocket('CONNECT', socket, () => this._handleConnect(req, socket, head))
     );
 
     this.httpServer.on('upgrade', (req, socket, head) =>
-      this._handleWebSocketUpgrade(req, socket, head)
+      this._guardSocket('upgrade', socket, () => this._handleWebSocketUpgrade(req, socket, head))
     );
 
     return new Promise((resolve, reject) => {
@@ -203,6 +214,38 @@ class HttpProxy {
     });
   }
 
+  // Runs a server event handler, so that an unexpected synchronous error
+  // (e.g. net.connect() rejecting an argument) fails only that request instead
+  // of escaping the event emitter as an uncaught exception, which would take
+  // down the main process. `onError` cleans up the request's connection.
+  _guard(label, handler, onError) {
+    try {
+      handler();
+    } catch (err) {
+      console.error(`Saeng: ${label} failed:`, err);
+      try {
+        onError();
+      } catch {
+        // The connection may already be gone; nothing more to clean up.
+      }
+    }
+  }
+
+  _guardRequest(req, res, handler) {
+    this._guard('request', handler, () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('Saeng: internal proxy error');
+      } else {
+        res.destroy();
+      }
+    });
+  }
+
+  _guardSocket(label, socket, handler) {
+    this._guard(label, handler, () => socket.destroy());
+  }
+
   // True when `req` has already passed through this proxy (see viaToken).
   _isLoop(req) {
     return viaContains(req.headers.via, this.viaToken);
@@ -216,6 +259,12 @@ class HttpProxy {
     return headers;
   }
 
+  _rejectBadTarget(res) {
+    res.proxyError = 'invalid host or port';
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end(BAD_TARGET_MESSAGE);
+  }
+
   _rejectLoop(res) {
     res.proxyError = 'request loop detected';
     res.writeHead(508, { 'Content-Type': 'text/plain' });
@@ -223,13 +272,7 @@ class HttpProxy {
   }
 
   _rejectLoopedUpgrade(clientSocket) {
-    clientSocket.end(
-      'HTTP/1.1 508 Loop Detected\r\n'
-      + 'Content-Type: text/plain\r\n'
-      + `Content-Length: ${Buffer.byteLength(LOOP_DETECTED_MESSAGE)}\r\n`
-      + 'Connection: close\r\n\r\n'
-      + LOOP_DETECTED_MESSAGE
-    );
+    clientSocket.end(rawResponse(508, 'Loop Detected', LOOP_DETECTED_MESSAGE));
   }
 
   // Records a completed request/response cycle to the request log (if enabled).
@@ -277,8 +320,8 @@ class HttpProxy {
   }
 
   _handleRequest(req, res) {
-    const rawHost = req.headers.host || '';
-    const hostname = rawHost.split(':')[0].toLowerCase();
+    const target = parseHostPort(req.headers.host, 80);
+    const hostname = target?.hostname ?? '';
     const mapping = this.findMapping(hostname);
     const record = this._recordRequest(req, res, hostname, false);
 
@@ -288,7 +331,11 @@ class HttpProxy {
     }
 
     if (!mapping) {
-      this._relayDirect(req, res, rawHost, record);
+      if (!target) {
+        this._rejectBadTarget(res);
+        return;
+      }
+      this._relayDirect(req, res, target, record);
       return;
     }
 
@@ -303,9 +350,7 @@ class HttpProxy {
   // DIRECT fallback for browsers, but needed here too because a client
   // pointed at this proxy via http_proxy/https_proxy sends *all* of its
   // traffic through it, not just mapped domains.
-  _relayDirect(req, res, rawHost, record) {
-    const [hostname, portStr] = rawHost.split(':');
-    const port = parseInt(portStr, 10) || 80;
+  _relayDirect(req, res, { hostname, port }, record) {
     const reqPath = toPathWithQuery(req.url) || '/';
 
     const options = {
@@ -337,8 +382,7 @@ class HttpProxy {
 
   // Handles decrypted HTTPS requests forwarded from the internal TLS server
   _handleDecryptedRequest(req, res) {
-    const rawHost = req.headers.host || '';
-    const hostname = rawHost.split(':')[0].toLowerCase();
+    const hostname = parseHostPort(req.headers.host, 443)?.hostname ?? '';
     const mapping = this.findMapping(hostname);
     const record = this._recordRequest(req, res, hostname, true);
 
@@ -470,15 +514,18 @@ class HttpProxy {
   }
 
   _handleConnect(req, clientSocket, head) {
-    const [rawHost, rawPort] = req.url.split(':');
-    const hostname = rawHost.toLowerCase();
-    const mapping = this.findMapping(hostname);
+    const target = parseHostPort(req.url, 443);
+    if (!target) {
+      clientSocket.end(rawResponse(400, 'Bad Request', BAD_TARGET_MESSAGE));
+      return;
+    }
+    const mapping = this.findMapping(target.hostname);
 
     if (!mapping) {
       // No mapping for this host — tunnel raw TCP straight to the real
       // destination instead of rejecting (see _relayDirect). No MITM here:
       // Saeng has no business decrypting traffic it isn't managing.
-      this._tunnelRaw(clientSocket, head, parseInt(rawPort, 10) || 443, rawHost);
+      this._tunnelRaw(clientSocket, head, target.port, target.hostname);
       return;
     }
 
@@ -522,12 +569,15 @@ class HttpProxy {
       return;
     }
 
-    const rawHost = req.headers.host || '';
-    const hostname = rawHost.split(':')[0].toLowerCase();
-    const mapping = this.findMapping(hostname);
+    const target = parseHostPort(req.headers.host, 80);
+    const mapping = this.findMapping(target?.hostname ?? '');
 
     if (!mapping) {
-      this._relayWebSocketUpgrade(req, clientSocket, head, rawHost);
+      if (!target) {
+        clientSocket.end(rawResponse(400, 'Bad Request', BAD_TARGET_MESSAGE));
+        return;
+      }
+      this._relayWebSocketUpgrade(req, clientSocket, head, target);
       return;
     }
 
@@ -544,10 +594,7 @@ class HttpProxy {
 
   // Relays a WebSocket upgrade straight to its real destination when
   // there's no mapping for the host, mirroring _relayDirect for plain HTTP.
-  _relayWebSocketUpgrade(req, clientSocket, head, rawHost) {
-    const [hostname, portStr] = rawHost.split(':');
-    const port = parseInt(portStr, 10) || 80;
-
+  _relayWebSocketUpgrade(req, clientSocket, head, { hostname, port }) {
     const serverSocket = net.connect(port, hostname, () => {
       this._replayUpgrade(serverSocket, clientSocket, req, this._addVia({ ...req.headers }), req.url || '/', head);
     });

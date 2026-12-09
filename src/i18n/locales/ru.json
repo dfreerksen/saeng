@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "Удалить {domain}?",
   "mappings.table.mocksEnabled": "Для этого домена включены моки",
   "mappings.table.pathRewrite": "Переписывание пути: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng игнорирует это сопоставление, потому что его домен недопустим. Отредактируйте или удалите его.",
   "mappings.modals.export.title": "Экспорт сопоставлений",
   "mappings.modals.export.description": "Выберите, какие сопоставления включить в экспортируемый файл.",
   "mappings.modals.export.selectAll": "Выбрать всё",

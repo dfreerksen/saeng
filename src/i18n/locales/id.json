@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "Hapus {domain}?",
   "mappings.table.mocksEnabled": "Mocking diaktifkan untuk domain ini",
   "mappings.table.pathRewrite": "Penulisan ulang jalur: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng mengabaikan pemetaan ini karena domainnya tidak valid. Edit atau hapus pemetaan ini.",
   "mappings.modals.export.title": "Ekspor Pemetaan",
   "mappings.modals.export.description": "Pilih pemetaan mana yang akan disertakan dalam file ekspor.",
   "mappings.modals.export.selectAll": "Pilih Semua",

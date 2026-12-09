@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "¿Eliminar {domain}?",
   "mappings.table.mocksEnabled": "Mocking habilitado para este dominio",
   "mappings.table.pathRewrite": "Reescritura de ruta: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng ignora este mapeo porque su dominio no es válido. Edítelo o elimínelo.",
   "mappings.modals.export.title": "Exportar mapeos",
   "mappings.modals.export.description": "Elija qué mapeos incluir en el archivo exportado.",
   "mappings.modals.export.selectAll": "Seleccionar todo",

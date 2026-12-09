@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "Gỡ bỏ {domain}?",
   "mappings.table.mocksEnabled": "Đã bật giả lập cho tên miền này",
   "mappings.table.pathRewrite": "Viết lại đường dẫn: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng bỏ qua ánh xạ này vì tên miền không hợp lệ. Hãy chỉnh sửa hoặc xóa ánh xạ.",
   "mappings.modals.export.title": "Xuất Ánh xạ",
   "mappings.modals.export.description": "Chọn những ánh xạ cần đưa vào tệp xuất.",
   "mappings.modals.export.selectAll": "Chọn tất cả",

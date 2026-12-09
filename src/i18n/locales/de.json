@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "{domain} entfernen?",
   "mappings.table.mocksEnabled": "Mocking für diese Domain aktiviert",
   "mappings.table.pathRewrite": "Pfad-Umschreibung: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng ignoriert diese Zuordnung, weil ihre Domain ungültig ist. Bitte bearbeiten oder entfernen Sie sie.",
   "mappings.modals.export.title": "Zuordnungen exportieren",
   "mappings.modals.export.description": "Wählen Sie aus, welche Zuordnungen in die exportierte Datei aufgenommen werden sollen.",
   "mappings.modals.export.selectAll": "Alle auswählen",

@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "{domain} kaldırılsın mı?",
   "mappings.table.mocksEnabled": "Bu alan adı için mocking etkin",
   "mappings.table.pathRewrite": "Yol yeniden yazma: {from} → {to}",
+  "mappings.table.invalidDomain": "Alan adı geçersiz olduğu için Saeng bu eşlemeyi yok sayıyor. Düzenleyin veya kaldırın.",
   "mappings.modals.export.title": "Eşlemeleri Dışa Aktar",
   "mappings.modals.export.description": "Dışa aktarılan dosyaya hangi eşlemelerin dahil edileceğini seçin.",
   "mappings.modals.export.selectAll": "Tümünü Seç",

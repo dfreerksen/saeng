@@ -5,9 +5,21 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Don't propose a release until it has been public for a while. A
+    # compromised package version is usually caught and pulled within days.
+    # Security updates are never delayed by this.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 5
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Same reasoning as npm above; actions are pinned to commit SHAs and
+    # Dependabot bumps the SHA (and the # vX.Y.Z comment) once this passes.
+    cooldown:
+      default-days: 7

@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "هل تريد إزالة {domain}؟",
   "mappings.table.mocksEnabled": "المحاكاة مفعّلة لهذا النطاق",
   "mappings.table.pathRewrite": "إعادة كتابة المسار: {from} ← {to}",
+  "mappings.table.invalidDomain": "يتجاهل Saeng هذا التعيين لأن نطاقه غير صالح. عدّله أو أزِله.",
   "mappings.modals.export.title": "تصدير التعيينات",
   "mappings.modals.export.description": "اختر التعيينات المراد تضمينها في الملف المُصدَّر.",
   "mappings.modals.export.selectAll": "تحديد الكل",

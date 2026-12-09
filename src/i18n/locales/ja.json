@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "{domain} を削除しますか？",
   "mappings.table.mocksEnabled": "このドメインでモックが有効",
   "mappings.table.pathRewrite": "パス書き換え: {from} → {to}",
+  "mappings.table.invalidDomain": "ドメインが無効なため、Saeng はこのマッピングを無視します。編集または削除してください。",
   "mappings.modals.export.title": "マッピングをエクスポート",
   "mappings.modals.export.description": "エクスポートするファイルに含めるマッピングを選択してください。",
   "mappings.modals.export.selectAll": "すべて選択",

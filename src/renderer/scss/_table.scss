@@ -66,6 +66,13 @@
   vertical-align: 1px;
 }
 
+.invalid-domain-indicator {
+  color: var(--bs-warning);
+  font-size: 0.8em;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
 .badge {
   border-radius: 20px;
   display: inline-block;

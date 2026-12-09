@@ -1,3 +1,5 @@
+import net from 'net';
+
 // Applies a mapping's header overrides ({ name, value } pairs) onto a
 // headers object, lowercasing names so they replace existing headers
 // (which Node always reports with lowercase keys) rather than duplicating.
@@ -47,4 +49,54 @@ export function rewritePath(mapping, pathWithQuery) {
   const rewrittenPathname = `${to}${rest}` || '/';
 
   return rewrittenPathname + query;
+}
+
+// Splits an authority — a Host header or CONNECT target such as `host`,
+// `host:port`, `[::1]` or `[::1]:8080` — into { hostname, port }. The
+// hostname is lowercased and has IPv6 brackets removed, as net.connect() and
+// http.request() expect. An omitted (or empty) port becomes `defaultPort`.
+//
+// Returns null for anything that can't be a connection target: an empty host,
+// a bracketed value that isn't an IPv6 address, junk after `]`, a port that
+// isn't a whole number from 1 to 65535, or several colons outside brackets
+// (unless the whole value is a bare IPv6 address). Callers answer 400 rather
+// than handing such values to net.connect(), which throws synchronously for
+// an out-of-range port.
+export function parseHostPort(authority, defaultPort) {
+  if (typeof authority !== 'string') return null;
+  const value = authority.trim();
+
+  let hostname;
+  let portStr = '';
+  if (value.startsWith('[')) {
+    const end = value.indexOf(']');
+    if (end === -1) return null;
+    hostname = value.slice(1, end);
+    if (!net.isIPv6(hostname)) return null;
+    const rest = value.slice(end + 1);
+    if (rest !== '' && !rest.startsWith(':')) return null;
+    portStr = rest.slice(1);
+  } else if (net.isIPv6(value)) {
+    hostname = value;
+  } else {
+    const colon = value.indexOf(':');
+    if (colon === -1) {
+      hostname = value;
+    } else {
+      hostname = value.slice(0, colon);
+      portStr = value.slice(colon + 1);
+      if (portStr.includes(':')) return null;
+    }
+  }
+
+  if (!hostname) return null;
+
+  let port = defaultPort;
+  if (portStr !== '') {
+    if (!/^\d{1,5}$/.test(portStr)) return null;
+    port = Number(portStr);
+    if (port < 1 || port > 65535) return null;
+  }
+
+  return { hostname: hostname.toLowerCase(), port };
 }

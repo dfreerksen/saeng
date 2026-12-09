@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Inserts a new i18n key into en.json and all 14 other locale files at the
+// Inserts a new i18n key into en.json and every other locale file at the
 // same position, preserving the existing file formatting and blank lines.
 //
 // Usage:

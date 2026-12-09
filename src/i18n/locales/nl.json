@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "{domain} verwijderen?",
   "mappings.table.mocksEnabled": "Mocking ingeschakeld voor dit domein",
   "mappings.table.pathRewrite": "Padherschrijving: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng negeert deze mapping omdat het domein ongeldig is. Bewerk of verwijder de mapping.",
   "mappings.modals.export.title": "Mappingen exporteren",
   "mappings.modals.export.description": "Kies welke mappingen in het geëxporteerde bestand worden opgenomen.",
   "mappings.modals.export.selectAll": "Alles selecteren",

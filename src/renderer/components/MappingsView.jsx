@@ -1,5 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { splitDomain, compareMappingsByDomain } from '../js/utils.js';
+import { isValidMappingDomain } from '../../domains.js';
 import Tooltip from './utilities/Tooltip.jsx';
 import ConfirmModal from './modals/ConfirmModal.jsx';
 import { useI18nT } from '../js/i18nContext.js';
@@ -152,6 +153,17 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                             </Tooltip>
                           )}
                           {m.domain}
+                          {!isValidMappingDomain(m.domain) && (
+                            // Only reachable via a hand-edited or legacy config.json — the
+                            // store refuses these, and the proxy and PAC file skip them.
+                            <Tooltip title={t('mappings.table.invalidDomain')}>
+                              <i
+                                className="bi bi-exclamation-triangle-fill invalid-domain-indicator"
+                                role="img"
+                                aria-label={t('mappings.table.invalidDomain')}
+                              />
+                            </Tooltip>
+                          )}
                           {m.mocksEnabled && (
                             <Tooltip title={t('mappings.table.mocksEnabled')}>
                               <i className="bi bi-magic mock-indicator" />

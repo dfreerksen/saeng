@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "移除 {domain} 吗？",
   "mappings.table.mocksEnabled": "已为此域名启用模拟",
   "mappings.table.pathRewrite": "路径重写：{from} → {to}",
+  "mappings.table.invalidDomain": "此映射的域名无效，Saeng 会忽略它。请编辑或移除。",
   "mappings.modals.export.title": "导出映射",
   "mappings.modals.export.description": "选择要包含在导出文件中的映射。",
   "mappings.modals.export.selectAll": "全选",

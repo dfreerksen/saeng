@@ -51,6 +51,7 @@
   "mappings.table.actions.confirm.remove": "ลบ {domain}?",
   "mappings.table.mocksEnabled": "เปิดใช้งาน Mock สำหรับโดเมนนี้",
   "mappings.table.pathRewrite": "การเขียนเส้นทางใหม่: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng จะไม่ใช้การแมปนี้เพราะโดเมนไม่ถูกต้อง โปรดแก้ไขหรือลบออก",
   "mappings.modals.export.title": "ส่งออกการแมป",
   "mappings.modals.export.description": "เลือกการแมปที่ต้องการรวมไว้ในไฟล์ที่ส่งออก",
   "mappings.modals.export.selectAll": "เลือกทั้งหมด",

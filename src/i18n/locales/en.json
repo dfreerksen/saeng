@@ -54,6 +54,7 @@
   "mappings.table.actions.confirm.remove": "Remove {domain}?",
   "mappings.table.mocksEnabled": "Mocking enabled for this domain",
   "mappings.table.pathRewrite": "Path rewrite: {from} → {to}",
+  "mappings.table.invalidDomain": "Saeng ignores this mapping because its domain isn't valid. Edit or remove it.",
 
   "mappings.modals.export.title": "Export Mappings",
   "mappings.modals.export.description": "Choose which mappings to include in the exported file.",
