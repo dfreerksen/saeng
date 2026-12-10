@@ -204,3 +204,12 @@ describe('LogDetailPanel — response tab', () => {
     expect(screen.getByText('log.details.truncated:{"size":64}')).toBeInTheDocument();
   });
 });
+
+describe('LogDetailPanel — accessibility', () => {
+  it('is a region named "Details" and marks the selected tab', () => {
+    renderPanel({ detailTab: 'headers' });
+    expect(screen.getByRole('region', { name: 'log.table.details' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'log.detail.headers' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'log.detail.general' })).toHaveAttribute('aria-pressed', 'false');
+  });
+});

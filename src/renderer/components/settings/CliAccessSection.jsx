@@ -43,7 +43,7 @@ export default function CliAccessSection({ settings, caPath, showToast }) {
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.cli.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.cli.title')}</div>
 
       <p className="cert-description">{t('settings.cli.description')}</p>
 

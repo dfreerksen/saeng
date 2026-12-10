@@ -180,3 +180,20 @@ describe('ProxySection — proxyPort', () => {
     expect(input).toHaveValue(9000);
   });
 });
+
+describe('ProxySection — accessibility', () => {
+  it('ties every control to its visible name and description', () => {
+    const { container } = renderSection();
+    const controls = container.querySelectorAll('input, select');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(control).toHaveAccessibleName();
+      expect(control).toHaveAccessibleDescription();
+    }
+  });
+
+  it('names a control after its setting label', () => {
+    renderSection();
+    expect(screen.getByRole('checkbox', { name: 'settings.proxy.httpsEnabled.label' })).toHaveAccessibleDescription('settings.proxy.httpsEnabled.description');
+  });
+});

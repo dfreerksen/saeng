@@ -112,11 +112,17 @@ describe('setSystemProxy() on macOS', () => {
 
   it('resolves cleanly and makes no proxy calls when networksetup fails', async () => {
     execAsyncMock.mockRejectedValueOnce(new Error('command not found'));
+    // The failure is logged on purpose; capture it so it doesn't clutter test output.
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(setSystemProxy('http://127.0.0.1:8181/proxy.pac')).resolves.toBeUndefined();
 
-    await expect(setSystemProxy('http://127.0.0.1:8181/proxy.pac')).resolves.toBeUndefined();
-
-    const urlCalls = execAsyncMock.mock.calls.filter(([, a]) => a[0] === '-setautoproxyurl');
-    expect(urlCalls).toHaveLength(0);
+      const urlCalls = execAsyncMock.mock.calls.filter(([, a]) => a[0] === '-setautoproxyurl');
+      expect(urlCalls).toHaveLength(0);
+      expect(errorSpy).toHaveBeenCalledWith('Failed to get macOS network services:', expect.any(Error));
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });
 

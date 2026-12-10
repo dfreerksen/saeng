@@ -43,4 +43,4 @@ Saeng forwards the request with its original `Host` header (for example `Host: m
 - [Vue.js](frameworks/Vue.md) (create-vue, Nuxt, Vue CLI)
 - [webpack-dev-server](frameworks/Webpack.md) (custom webpack setups)
 
-Don't see your framework? The [general guide](Frameworks.md) covers the settings to look for, and contributions of new guides are welcome (see [CONTRIBUTING](../.github/CONTRIBUTING.md)). New pages also need to be registered in `src/renderer/js/helpDocs.js` to appear in the app's Help section.
+Don't see your framework? The [general guide](Frameworks.md) covers the settings to look for, and contributions of new guides are welcome (see [CONTRIBUTING](../CONTRIBUTING.md)). New pages also need to be registered in `src/renderer/js/helpDocs.js` to appear in the app's Help section.

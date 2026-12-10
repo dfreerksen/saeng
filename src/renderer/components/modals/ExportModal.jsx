@@ -36,7 +36,7 @@ export default function ExportModal({ items, i18nPrefix, onClose, onSubmit }) {
         <div className="modal-content">
           <div className="modal-header">
             <h1 className="modal-title fs-5">{t(`${i18nPrefix}.title`)}</h1>
-            <button type="button" className="btn-close" onClick={onClose} aria-label="Close" />
+            <button type="button" className="btn-close" onClick={onClose} aria-label={t('common.close')} />
           </div>
           <div className="modal-body">
             <form onSubmit={handleSubmit} noValidate>

@@ -13,7 +13,7 @@ Only the latest release receives security fixes.
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Send a report to **dfreerksen@gmail.com** with:
+Instead, [report it privately through GitHub](https://github.com/dfreerksen/saeng/security/advisories/new) (also available from the repository's **Security** tab under **Report a vulnerability**). Include:
 
 - A description of the vulnerability and its potential impact
 - Steps to reproduce or a proof-of-concept

@@ -163,6 +163,13 @@
   }
 }
 
+// HelpView moves focus to the article, or to a heading in it, after a link in
+// the article is followed. Neither is a control, so no focus outline.
+.help-doc:focus,
+.help-doc [tabindex="-1"]:focus {
+  outline: none;
+}
+
 .help-table-wrapper {
   margin-bottom: 1rem;
   overflow-x: auto;

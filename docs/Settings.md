@@ -58,7 +58,7 @@ See [Logs](Logs.md) for more on using the request log.
 
 ### Enable Health Checks
 
-When enabled and the proxy is running, Saeng periodically opens a TCP connection to each active mapping's backend to verify it is reachable. A status dot appears next to each domain in the Mappings view. Default: **off**.
+When enabled and the proxy is running, Saeng periodically opens a TCP connection to each active mapping's backend to verify it is reachable. A status icon appears next to each domain in the Mappings view (see [Health Checks](Mappings.md#health-checks)). Default: **off**.
 
 ### Check Interval
 

@@ -569,3 +569,36 @@ describe('MappingModal — accessed using hint', () => {
     expect(screen.getByText('Accessed using: https://api.myapp.local')).toBeInTheDocument();
   });
 });
+
+describe('MappingModal — accessibility', () => {
+  it('gives every form control an accessible name', () => {
+    const { container } = renderAddModal();
+    for (const control of container.querySelectorAll('input, select, textarea')) {
+      expect(control).toHaveAccessibleName();
+    }
+  });
+
+  it('labels the parts of the domain and the path rewrite inside named groups', () => {
+    renderAddModal();
+    expect(screen.getByRole('group', { name: /mappings\.modals\.manage\.form\.domain\.label/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.subdomain.label' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.domainName.label' })).toHaveAccessibleDescription(
+      'mappings.modals.manage.form.domain.hint'
+    );
+    expect(screen.getByRole('combobox', { name: 'mappings.modals.manage.form.suffix.label' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.pathRewrite.fromLabel' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.pathRewrite.toLabel' })).toBeInTheDocument();
+  });
+
+  it('ties the port field to its label and hint', () => {
+    renderAddModal();
+    expect(screen.getByRole('spinbutton', { name: /mappings\.modals\.manage\.form\.port\.label/ }))
+      .toHaveAccessibleDescription('mappings.modals.manage.form.port.hint');
+  });
+
+  // Dialog role and naming are covered in Modal.test.jsx (Modal is mocked here).
+  it('has a translated close button', () => {
+    renderAddModal();
+    expect(screen.getByRole('button', { name: 'common.close' })).toBeInTheDocument();
+  });
+});

@@ -626,3 +626,26 @@ describe('MockModal — help panel', () => {
     expect(helpBtn).toHaveClass('active');
   });
 });
+
+describe('MockModal — accessibility', () => {
+  it('gives every form control an accessible name', () => {
+    const { container } = renderAddModal();
+    for (const control of container.querySelectorAll('input, select, textarea')) {
+      expect(control).toHaveAccessibleName();
+    }
+  });
+
+  it('ties the path pattern field to its label and hint', () => {
+    renderAddModal();
+    expect(screen.getByRole('textbox', { name: /mocks\.modals\.manage\.form\.path\.label/ }))
+      .toHaveAccessibleDescription('mocks.modals.manage.form.path.hint');
+  });
+
+  it('names the regex help toggle and reports whether it is open', () => {
+    renderAddModal();
+    const toggle = screen.getByRole('button', { name: 'mocks.modals.manage.help.title' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+});

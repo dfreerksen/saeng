@@ -19,6 +19,9 @@ function buildGroups(mappings) {
   return groups;
 }
 
+// Each state has its own icon shape so status isn't conveyed by color alone.
+const HEALTH_ICONS = { up: 'bi-check-circle-fill', down: 'bi-x-circle-fill', unknown: 'bi-dash-circle' };
+
 function healthTooltip(health, t) {
   if (!health) return t('mappings.table.health.unknown');
   if (health.status === 'up') return t('mappings.table.health.up', { latency: health.latencyMs });
@@ -72,13 +75,13 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
       <header className="container-fluid p-0 mb-3">
         <div className="d-flex justify-content-between align-items-center">
           <div>
-            <h4 className="m-0">
-              <i className="bi bi-arrow-left-right me-2" />
+            <h1 className="h4 m-0">
+              <i className="bi bi-arrow-left-right me-2" aria-hidden="true" />
               {t('mappings.title')}
-            </h4>
-            <h6 className="subtitle">{t('mappings.subtitle')}</h6>
+            </h1>
+            <p className="subtitle h6">{t('mappings.subtitle')}</p>
           </div>
-          <div className="btn-group" role="group" aria-label="Actions">
+          <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={t('mappings.actions.import')}>
               <button className="btn btn-outline-secondary" onClick={onImport}>
                 <i className="bi bi-upload" />
@@ -131,6 +134,7 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                           <label className="toggle">
                             <input
                               type="checkbox"
+                              aria-label={t('mappings.table.groupToggleAllLabel', { domain: groupKey })}
                               checked={allEnabled}
                               onChange={() => handleGroupToggle(groupMappings)}
                             />
@@ -144,12 +148,18 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                     const proto = m.https ? 'https' : 'http';
                     const health = m.enabled && proxyRunning ? healthStatuses?.[m.id] : null;
                     const healthState = health?.status ?? 'unknown';
+                    const healthLabel = healthTooltip(health, t);
                     return (
                       <tr key={m.id}>
                         <td className="domain-cell">
                           {settings.healthCheckEnabled && (
-                            <Tooltip title={healthTooltip(health, t)}>
-                              <span className={`health-dot ${healthState}`} />
+                            <Tooltip title={healthLabel}>
+                              <i
+                                className={`bi ${HEALTH_ICONS[healthState] ?? HEALTH_ICONS.unknown} health-dot ${healthState}`}
+                                role="img"
+                                aria-label={healthLabel}
+                                tabIndex={0}
+                              />
                             </Tooltip>
                           )}
                           {m.domain}
@@ -161,17 +171,28 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                                 className="bi bi-exclamation-triangle-fill invalid-domain-indicator"
                                 role="img"
                                 aria-label={t('mappings.table.invalidDomain')}
+                                tabIndex={0}
                               />
                             </Tooltip>
                           )}
                           {m.mocksEnabled && (
                             <Tooltip title={t('mappings.table.mocksEnabled')}>
-                              <i className="bi bi-magic mock-indicator" />
+                              <i
+                                className="bi bi-magic mock-indicator"
+                                role="img"
+                                aria-label={t('mappings.table.mocksEnabled')}
+                                tabIndex={0}
+                              />
                             </Tooltip>
                           )}
                           {m.pathRewriteFrom && (
                             <Tooltip title={t('mappings.table.pathRewrite', { from: m.pathRewriteFrom, to: m.pathRewriteTo || '/' })}>
-                              <i className="bi bi-signpost-split rewrite-indicator" />
+                              <i
+                                className="bi bi-signpost-split rewrite-indicator"
+                                role="img"
+                                aria-label={t('mappings.table.pathRewrite', { from: m.pathRewriteFrom, to: m.pathRewriteTo || '/' })}
+                                tabIndex={0}
+                              />
                             </Tooltip>
                           )}
                         </td>
@@ -182,6 +203,7 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                           <label className="toggle">
                             <input
                               type="checkbox"
+                              aria-label={t('mappings.table.toggleMapping', { domain: m.domain })}
                               checked={m.enabled}
                               onChange={() => handleToggle(m.id)}
                             />

@@ -875,3 +875,53 @@ describe('App — external link handling', () => {
     expect(window.electronAPI.app.openExternal).toHaveBeenCalledWith(link.href);
   });
 });
+
+describe('App — toast timing', () => {
+  it('keeps an error toast until it is dismissed', async () => {
+    const importFn = vi.fn().mockResolvedValue({ canceled: false, success: false, error: 'boom' });
+    await renderApp({ mappings: { import: importFn } });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByText('mappings.actions.import').closest('button'));
+      });
+      expect(screen.getByText('flash.import.error')).toBeInTheDocument();
+      await act(async () => { vi.advanceTimersByTime(60000); });
+      expect(screen.getByText('flash.import.error')).toBeInTheDocument();
+      const toast = screen.getByText('flash.import.error').closest('.alert');
+      await act(async () => {
+        fireEvent.click(toast.querySelector('.btn-close'));
+      });
+      expect(screen.queryByText('flash.import.error')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('still fades a confirmation toast on its own', async () => {
+    await renderApp();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByText('nav.settings').closest('button'));
+      await act(async () => {
+        fireEvent.change(document.querySelector('.color-mode-select'), { target: { value: 'dark' } });
+      });
+      expect(screen.getByText('flash.settings.updated')).toBeInTheDocument();
+      await act(async () => { vi.advanceTimersByTime(4000); });
+      expect(screen.queryByText('flash.settings.updated')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('App — window title', () => {
+  it('names the current view in the window title', async () => {
+    await renderApp();
+    expect(document.title).toBe('nav.mappings – application.name');
+    await act(async () => {
+      fireEvent.click(screen.getByText('nav.settings').closest('button'));
+    });
+    expect(document.title).toBe('nav.settings – application.name');
+  });
+});

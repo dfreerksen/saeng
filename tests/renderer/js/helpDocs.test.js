@@ -89,8 +89,8 @@ describe('resolveDocLink()', () => {
   });
 
   it('sends repo files outside docs/ to GitHub', () => {
-    expect(resolveDocLink('README.md', '../.github/CONTRIBUTING.md'))
-      .toEqual({ type: 'external', url: `${REPO_DOCS_URL}.github/CONTRIBUTING.md` });
+    expect(resolveDocLink('README.md', '../CONTRIBUTING.md'))
+      .toEqual({ type: 'external', url: `${REPO_DOCS_URL}CONTRIBUTING.md` });
   });
 
   it('passes absolute URLs through as external', () => {

@@ -52,14 +52,22 @@ describe('HealthChecker.checkOne()', () => {
 
   it('reports "down" for a closed port', async () => {
     await close(server);
-    const checker = new HealthChecker();
-    const result = await checker.checkOne({ id: '1', domain: 'myapp.local', host: '127.0.0.1', port });
-    expect(result.status).toBe('down');
-    expect(result.error).toBeTruthy();
+    // A down backend is logged on purpose (covered in the console logging block below).
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const checker = new HealthChecker();
+      const result = await checker.checkOne({ id: '1', domain: 'myapp.local', host: '127.0.0.1', port });
+      expect(result.status).toBe('down');
+      expect(result.error).toBeTruthy();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('reports "down" with a timeout error when the connection hangs', async () => {
     const connectSpy = stubHangingConnect();
+    // A timeout is logged on purpose (covered in the console logging block below).
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       const checker = new HealthChecker(15000, 50);
       const result = await checker.checkOne({ id: '1', domain: 'myapp.local', host: '10.255.255.1', port: 81 });
@@ -67,6 +75,7 @@ describe('HealthChecker.checkOne()', () => {
       expect(result.error).toBe('timeout');
     } finally {
       connectSpy.mockRestore();
+      warnSpy.mockRestore();
     }
   });
 
@@ -200,6 +209,12 @@ describe('HealthChecker.updateMappings()', () => {
     const port = await listen(server);
     const checker = new HealthChecker(15000);
     checker.start([{ id: '1', host: '127.0.0.1', port, enabled: true }]);
+    // start() fires an initial check without awaiting it. Let it finish before
+    // the server closes, or it fails late with ECONNREFUSED and logs into
+    // whichever test runs next.
+    await vi.waitFor(() => {
+      expect(checker.getStatus('1')?.status).toBe('up');
+    });
     const spy = vi.spyOn(checker, 'checkOne');
 
     checker.updateMappings([{ id: '1', host: '127.0.0.1', port, enabled: true }]);

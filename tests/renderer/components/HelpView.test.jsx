@@ -50,9 +50,9 @@ describe('HelpView', () => {
 
   it('opens repo files outside docs/ on GitHub', () => {
     render(<HelpView locale="en" />);
-    fireEvent.click(article().querySelector('a[href="../.github/CONTRIBUTING.md"]'));
+    fireEvent.click(article().querySelector('a[href="../CONTRIBUTING.md"]'));
     expect(window.electronAPI.app.openExternal).toHaveBeenCalledWith(
-      'https://github.com/dfreerksen/saeng/blob/master/.github/CONTRIBUTING.md',
+      'https://github.com/dfreerksen/saeng/blob/master/CONTRIBUTING.md',
     );
   });
 
@@ -104,3 +104,41 @@ describe('HelpView', () => {
     expect(article()).toHaveAttribute('dir', 'ltr');
   });
 });
+
+describe('HelpView — accessibility', () => {
+  it('has a level-1 page heading and marks the open article in the navigation', () => {
+    render(<HelpView locale="en" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'help.title' })).toBeInTheDocument();
+    const current = document.querySelectorAll('.help-nav-item[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveClass('active');
+  });
+});
+
+describe('HelpView — focus after following a link', () => {
+  it('moves focus to the new article when a link in the article opens another doc', () => {
+    render(<HelpView locale="en" />);
+    const link = article().querySelector('a[href="Errors.md"]');
+    link.focus();
+    fireEvent.click(link);
+    expect(document.activeElement).toBe(article());
+  });
+
+  it('moves focus to the linked heading when the link names a section', () => {
+    render(<HelpView locale="en" />);
+    fireEvent.click(article().querySelector('a[href="Errors.md"]'));
+    fireEvent.click(article().querySelector('a[href="Mappings.md#adding-a-mapping"]'));
+    const heading = article().querySelector('#adding-a-mapping');
+    expect(document.activeElement).toBe(heading);
+    expect(heading).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('leaves focus in the sidebar when a doc is picked from the list', () => {
+    render(<HelpView locale="en" />);
+    const item = screen.getByRole('button', { name: 'Errors' });
+    item.focus();
+    fireEvent.click(item);
+    expect(document.activeElement).toBe(item);
+  });
+});
+

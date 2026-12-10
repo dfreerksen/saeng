@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useI18nT } from '../../js/i18nContext.js';
 
 const PROXY_PORT_MIN = 1;
@@ -17,6 +17,8 @@ function clampProxyPort(value) {
 
 export default function ProxySection({ settings, onSettingsChange, showToast }) {
   const t = useI18nT();
+  // Ties each control to its visible name and description for screen readers.
+  const id = useId();
   const [proxyPortDraft, setProxyPortDraft] = useState(
     String(settings.proxyPort ?? PROXY_PORT_DEFAULT)
   );
@@ -47,15 +49,17 @@ export default function ProxySection({ settings, onSettingsChange, showToast }) 
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.proxy.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.proxy.title')}</div>
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.proxy.httpsEnabled.label')}</div>
-          <div className="setting-desc">{t('settings.proxy.httpsEnabled.description')}</div>
+          <div className="setting-name" id={`${id}-httpsEnabled`}>{t('settings.proxy.httpsEnabled.label')}</div>
+          <div className="setting-desc" id={`${id}-httpsEnabled-desc`}>{t('settings.proxy.httpsEnabled.description')}</div>
         </div>
         <label className="toggle">
           <input
+            aria-labelledby={`${id}-httpsEnabled`}
+            aria-describedby={`${id}-httpsEnabled-desc`}
             type="checkbox"
             checked={!!settings.httpsEnabled}
             onChange={async (e) => {
@@ -70,11 +74,13 @@ export default function ProxySection({ settings, onSettingsChange, showToast }) 
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.proxy.startOnLaunch.label')}</div>
-          <div className="setting-desc">{t('settings.proxy.startOnLaunch.description')}</div>
+          <div className="setting-name" id={`${id}-startOnLaunch`}>{t('settings.proxy.startOnLaunch.label')}</div>
+          <div className="setting-desc" id={`${id}-startOnLaunch-desc`}>{t('settings.proxy.startOnLaunch.description')}</div>
         </div>
         <label className="toggle">
           <input
+            aria-labelledby={`${id}-startOnLaunch`}
+            aria-describedby={`${id}-startOnLaunch-desc`}
             type="checkbox"
             checked={!!settings.startOnLaunch}
             onChange={async (e) => {
@@ -88,10 +94,12 @@ export default function ProxySection({ settings, onSettingsChange, showToast }) 
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.proxy.proxyPort.label')}</div>
-          <div className="setting-desc">{t('settings.proxy.proxyPort.description')}</div>
+          <div className="setting-name" id={`${id}-proxyPort`}>{t('settings.proxy.proxyPort.label')}</div>
+          <div className="setting-desc" id={`${id}-proxyPort-desc`}>{t('settings.proxy.proxyPort.description')}</div>
         </div>
         <input
+          aria-labelledby={`${id}-proxyPort`}
+          aria-describedby={`${id}-proxyPort-desc`}
           className="proxy-port-input"
           type="number"
           min={PROXY_PORT_MIN}

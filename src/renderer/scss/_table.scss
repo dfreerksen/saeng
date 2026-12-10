@@ -32,24 +32,24 @@
   color: var(--saeng-accent);
 }
 
+// A Bootstrap Icon per state (check / cross / dash), so the shape carries the
+// status as well as the color.
 .health-dot {
-  border-radius: 50%;
-  display: inline-block;
-  height: 7px;
-  margin-right: 6px;
-  width: 7px;
+  font-size: 0.8em;
+  margin-inline-end: 6px;
+  vertical-align: 1px;
 
   &.up {
-    background: var(--bs-success);
-    box-shadow: 0 0 6px var(--bs-success);
+    color: var(--saeng-status-up);
   }
 
   &.down {
-    background: var(--bs-danger);
+    color: var(--saeng-status-down);
   }
 
+  // Muted text is under 3:1 here, too faint for an icon that carries meaning.
   &.unknown {
-    background: var(--saeng-text-muted);
+    color: var(--saeng-primary-complement-color);
   }
 }
 
@@ -57,17 +57,18 @@
   color: var(--saeng-primary-complement-color);
 }
 
+// Secondary, but still 3:1+ against the row: they carry meaning (mocking on,
+// path rewrite set), so they can't be as faint as muted text.
 .mock-indicator,
 .rewrite-indicator {
-  color: var(--saeng-text-muted);
+  color: var(--saeng-primary-complement-color);
   font-size: 0.75em;
   margin-left: 6px;
-  opacity: 0.7;
   vertical-align: 1px;
 }
 
 .invalid-domain-indicator {
-  color: var(--bs-warning);
+  color: var(--saeng-status-warning);
   font-size: 0.8em;
   margin-left: 6px;
   vertical-align: 1px;
@@ -83,32 +84,32 @@
 
 .badge-https {
   background: color-mix(in srgb, var(--bs-success) 15%, transparent);
-  color: var(--bs-success);
+  color: var(--saeng-text-success);
 }
 
 .badge-http {
   background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
-  color: var(--bs-primary);
+  color: var(--saeng-text-primary);
 }
 
 .badge-status-ok {
   background: color-mix(in srgb, var(--bs-success) 15%, transparent);
-  color: var(--bs-success);
+  color: var(--saeng-text-success);
 }
 
 .badge-status-redirect {
   background: color-mix(in srgb, var(--bs-info) 15%, transparent);
-  color: var(--bs-info);
+  color: var(--saeng-text-info);
 }
 
 .badge-status-warn {
   background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
-  color: var(--bs-warning);
+  color: var(--saeng-text-warning);
 }
 
 .badge-status-error {
   background: color-mix(in srgb, var(--bs-danger) 15%, transparent);
-  color: var(--bs-danger);
+  color: var(--saeng-text-danger);
 }
 
 .badge-status-pending {
@@ -118,13 +119,13 @@
 
 .badge-mock {
   background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
-  color: var(--bs-warning);
+  color: var(--saeng-text-warning);
   margin-left: 6px;
 }
 
 .badge-conditions {
   background: color-mix(in srgb, var(--bs-secondary) 15%, transparent);
-  color: var(--bs-secondary);
+  color: var(--saeng-text-secondary);
   margin-left: 6px;
 }
 
@@ -157,7 +158,8 @@
 
   &:focus {
     border-color: var(--saeng-accent);
-    outline: none;
+    outline: 2px solid var(--saeng-focus-ring-color);
+    outline-offset: 1px;
   }
 }
 
@@ -266,6 +268,27 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+// Looks like the plain path text; exists so each log row is reachable by Tab.
+.log-row-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  overflow: hidden;
+  padding: 0;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid var(--saeng-focus-ring-color);
+    outline-offset: 2px;
+  }
 }
 
 .log-row {
@@ -400,7 +423,7 @@
 }
 
 .log-detail-error {
-  color: var(--bs-danger);
+  color: var(--saeng-text-danger);
   font-size: var(--saeng-font-size-small);
   margin-left: 8px;
 }
@@ -542,6 +565,12 @@
 .toggle input:checked + .toggle-track {
   background: rgb(79 110 247 / 25%);
   border-color: var(--saeng-accent);
+}
+
+// The real checkbox is visually hidden, so show keyboard focus on the track.
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--saeng-focus-ring-color);
+  outline-offset: 2px;
 }
 
 .toggle input:checked + .toggle-track::before {

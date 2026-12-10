@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo, useId } from 'react';
 import Modal from './Modal.jsx';
 import HeaderListEditor from '../HeaderListEditor.jsx';
 import ConditionListEditor from '../ConditionListEditor.jsx';
@@ -10,6 +10,8 @@ const HTTP_METHODS = ['*', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPT
 
 export default function MockModal({ mock, initialValues, mappings, onClose, onSubmit, showToast }) {
   const t = useI18nT();
+  // Prefix for the ids that tie labels, hints and errors to their fields.
+  const fieldId = useId();
   const isEditing = !!mock;
   const init = mock ?? initialValues ?? {};
 
@@ -117,19 +119,28 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
               {isEditing ? t('mocks.modals.manage.editTitle') : t('mocks.modals.manage.addTitle')}
             </h1>
             <div className="mock-modal-header-actions">
-              <button type="button" className={`btn btn-help${showHelp ? ' active' : ''}`} onClick={() => setShowHelp(!showHelp)} />
-              <button type="button" className="btn-close" onClick={onClose} aria-label="Close" />
+              <button
+                type="button"
+                className={`btn btn-help${showHelp ? ' active' : ''}`}
+                aria-label={t('mocks.modals.manage.help.title')}
+                aria-pressed={showHelp}
+                onClick={() => setShowHelp(!showHelp)}
+              />
+              <button type="button" className="btn-close" onClick={onClose} aria-label={t('common.close')} />
             </div>
           </div>
           <div className={`modal-body${showHelp ? ' mock-modal-body-split' : ''}`}>
             <div className={showHelp ? 'mock-modal-form-pane' : undefined}>
               <form onSubmit={handleSubmit} noValidate>
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-mapping`}>
                     <span>{t('mocks.modals.manage.form.mapping.label')}</span>
                     <span className="form-label-hint">{t('mappings.modals.manage.form.required')}</span>
                   </label>
                   <select
+                    id={`${fieldId}-mapping`}
+                    aria-describedby={mappingError ? `${fieldId}-mapping-error` : undefined}
+                    aria-invalid={mappingError ? true : undefined}
                     className="form-input"
                     value={mappingId}
                     onChange={(e) => setMappingId(e.target.value)}
@@ -139,14 +150,15 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                       <option key={m.id} value={m.id}>{m.domain}</option>
                     ))}
                   </select>
-                  {mappingError && <div className="form-error visible">{mappingError}</div>}
+                  {mappingError && <div className="form-error visible" id={`${fieldId}-mapping-error`} role="alert">{mappingError}</div>}
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-method`}>
                     <span>{t('mocks.modals.manage.form.method.label')}</span>
                   </label>
                   <select
+                    id={`${fieldId}-method`}
                     className="form-input"
                     value={method}
                     onChange={(e) => setMethod(e.target.value)}
@@ -158,11 +170,14 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-path`}>
                     <span>{t('mocks.modals.manage.form.path.label')}</span>
                     <span className="form-label-hint">{t('mappings.modals.manage.form.required')}</span>
                   </label>
                   <input
+                    id={`${fieldId}-path`}
+                    aria-describedby={`${fieldId}-path-hint${pathError ? ` ${fieldId}-path-error` : ''}`}
+                    aria-invalid={pathError ? true : undefined}
                     ref={pathInputRef}
                     className="form-input"
                     placeholder="^/api/users/\d+$"
@@ -171,19 +186,22 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                     autoComplete="off"
                     spellCheck={false}
                   />
-                  <div className="form-hint">{t('mocks.modals.manage.form.path.hint')}</div>
-                  {pathError && <div className="form-error visible">{pathError}</div>}
+                  <div className="form-hint" id={`${fieldId}-path-hint`}>{t('mocks.modals.manage.form.path.hint')}</div>
+                  {pathError && <div className="form-error visible" id={`${fieldId}-path-error`} role="alert">{pathError}</div>}
                 </div>
 
                 <ConditionListEditor conditions={conditions} onChange={setConditions} />
-                {conditionsError && <div className="form-error visible">{conditionsError}</div>}
+                {conditionsError && <div className="form-error visible" role="alert">{conditionsError}</div>}
 
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-status`}>
                     <span>{t('mocks.modals.manage.form.status.label')}</span>
                     <span className="form-label-hint">{t('mappings.modals.manage.form.required')}</span>
                   </label>
                   <input
+                    id={`${fieldId}-status`}
+                    aria-describedby={`${fieldId}-status-hint${statusError ? ` ${fieldId}-status-error` : ''}`}
+                    aria-invalid={statusError ? true : undefined}
                     className="form-input"
                     type="number"
                     min="100"
@@ -192,16 +210,19 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                     onChange={(e) => setStatusCode(e.target.value)}
                     autoComplete="off"
                   />
-                  <div className="form-hint">{t('mocks.modals.manage.form.status.hint')}</div>
-                  {statusError && <div className="form-error visible">{statusError}</div>}
+                  <div className="form-hint" id={`${fieldId}-status-hint`}>{t('mocks.modals.manage.form.status.hint')}</div>
+                  {statusError && <div className="form-error visible" id={`${fieldId}-status-error`} role="alert">{statusError}</div>}
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-delay`}>
                     <span>{t('mocks.modals.manage.form.delay.label')}</span>
                     <span className="form-label-hint">{t('mappings.modals.manage.form.optional')}</span>
                   </label>
                   <input
+                    id={`${fieldId}-delay`}
+                    aria-describedby={`${fieldId}-delay-hint${delayError ? ` ${fieldId}-delay-error` : ''}`}
+                    aria-invalid={delayError ? true : undefined}
                     className="form-input"
                     type="number"
                     min="0"
@@ -210,8 +231,8 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                     onChange={(e) => setDelayMs(e.target.value)}
                     autoComplete="off"
                   />
-                  <div className="form-hint">{t('mocks.modals.manage.form.delay.hint')}</div>
-                  {delayError && <div className="form-error visible">{delayError}</div>}
+                  <div className="form-hint" id={`${fieldId}-delay-hint`}>{t('mocks.modals.manage.form.delay.hint')}</div>
+                  {delayError && <div className="form-error visible" id={`${fieldId}-delay-error`} role="alert">{delayError}</div>}
                 </div>
 
                 <HeaderListEditor
@@ -222,18 +243,20 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                 />
 
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor={`${fieldId}-body`}>
                     <span>{t('mocks.modals.manage.form.body.label')}</span>
                     <span className="form-label-hint">{t('mappings.modals.manage.form.optional')}</span>
                   </label>
                   <textarea
+                    id={`${fieldId}-body`}
+                    aria-describedby={`${fieldId}-body-hint`}
                     className="form-input"
                     rows={6}
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     spellCheck={false}
                   />
-                  <div className="form-hint">{t('mocks.modals.manage.form.body.hint')}</div>
+                  <div className="form-hint" id={`${fieldId}-body-hint`}>{t('mocks.modals.manage.form.body.hint')}</div>
                 </div>
 
                 <div className="modal-footer">

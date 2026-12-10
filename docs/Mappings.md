@@ -59,12 +59,13 @@ Open the header editor in the mapping's edit form (click **Add Header**). Header
 
 ## Health Checks
 
-When **Settings → Health Checks** is enabled, Saeng periodically opens a TCP connection to each enabled mapping's backend host and port to verify it is reachable. A colored status dot appears next to each domain in the Mappings view:
+When **Settings → Health Checks** is enabled, Saeng periodically opens a TCP connection to each enabled mapping's backend host and port to verify it is reachable. A status icon appears next to each domain in the Mappings view:
 
-- **Green** — backend is up
-- **Red** — backend is down or unreachable
+- **Check mark (green)** — backend is up
+- **Cross (red)** — backend is down or unreachable
+- **Dash (gray)** — waiting for the first check
 
-Hover the dot to see the last check time and latency. See [Settings](Settings.md) for health check interval and timeout options.
+Hover over the icon, or move to it with the Tab key, to see the latency or the error. Screen readers read the same details. See [Settings](Settings.md) for health check interval and timeout options.
 
 ## Exporting and Importing Mappings
 

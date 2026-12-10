@@ -626,3 +626,50 @@ describe('LogView — active state', () => {
     expect(container.querySelector('#view-log')).toHaveClass('active');
   });
 });
+
+describe('LogView — search label', () => {
+  it('gives the search box an accessible name', () => {
+    renderLogView();
+    expect(screen.getByRole('textbox', { name: 'log.search.placeholder' })).toBeInTheDocument();
+  });
+});
+
+describe('LogView — keyboard access', () => {
+  it('gives each request a button named after its method, host and path', () => {
+    renderLogView({ entries: SAMPLE_ENTRIES });
+    const button = screen.getByRole('button', { name: 'POST api.myapp.local/users' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('opens the details when the row button is activated, and marks it pressed', () => {
+    renderLogView({ entries: SAMPLE_ENTRIES });
+    const button = screen.getByRole('button', { name: 'POST api.myapp.local/users' });
+    // Enter/Space on a button fire a click, which bubbles to the row's handler.
+    fireEvent.click(button);
+    expect(screen.getByRole('region', { name: 'log.table.details' })).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('returns focus to the request when its details are closed', () => {
+    renderLogView({ entries: SAMPLE_ENTRIES });
+    const button = screen.getByRole('button', { name: 'POST api.myapp.local/users' });
+    button.focus();
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'log.detail.close' }));
+    expect(screen.queryByRole('region', { name: 'log.table.details' })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('labels the filter buttons as a group and marks the active one', () => {
+    renderLogView({ entries: SAMPLE_ENTRIES });
+    const group = screen.getByRole('group', { name: 'log.filter.label' });
+    expect(group).toBeInTheDocument();
+    const all = screen.getByRole('button', { name: 'log.filter.all' });
+    const json = screen.getByRole('button', { name: 'log.filter.json' });
+    expect(all).toHaveAttribute('aria-pressed', 'true');
+    expect(json).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(json);
+    expect(json).toHaveAttribute('aria-pressed', 'true');
+    expect(all).toHaveAttribute('aria-pressed', 'false');
+  });
+});

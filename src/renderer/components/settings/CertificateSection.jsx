@@ -36,7 +36,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.cert.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.cert.title')}</div>
 
       <p className="cert-description">
         {t('settings.cert.description')}
@@ -49,7 +49,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
         </div>
       )}
 
-      <div className="btn-group" role="group" aria-label="Certificate Actions">
+      <div className="btn-group" role="group" aria-label={t('settings.cert.title')}>
         <Tooltip title={t(`settings.cert.actions.show.${os}`)}>
           <button
             className="btn btn-outline-secondary"

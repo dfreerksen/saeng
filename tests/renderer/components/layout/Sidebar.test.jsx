@@ -157,3 +157,18 @@ describe('Sidebar', () => {
   });
 
 });
+
+describe('Sidebar — current view', () => {
+  it('marks only the current view with aria-current="page"', () => {
+    renderSidebar({ currentView: 'mocks', dashboardEnabled: true });
+    expect(screen.getByRole('button', { name: 'nav.mocks' })).toHaveAttribute('aria-current', 'page');
+    for (const name of ['nav.dashboard', 'nav.mappings', 'nav.log', 'nav.settings', 'nav.help', 'nav.about']) {
+      expect(screen.getByRole('button', { name })).not.toHaveAttribute('aria-current');
+    }
+  });
+
+  it('is a navigation landmark', () => {
+    renderSidebar();
+    expect(screen.getByRole('navigation')).toBeInTheDocument();
+  });
+});

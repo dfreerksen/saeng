@@ -11,7 +11,7 @@ export default function AboutModal({ version, electronVersion, nodeVersion, reac
           <div className="modal-body">
             <div className="about-header text-center">
               <img src="images/logo.svg" className="about-icon" alt={t('application.name')} />
-              <div className="about-name">{t('application.name')}</div>
+              <div className="about-name" data-modal-title>{t('application.name')}</div>
               <div className="about-version">{version ? `v${version}` : ''}</div>
             </div>
             <p className="about-desc text-center px-5 mb-3">{t('about.desc')}</p>
@@ -50,7 +50,7 @@ export default function AboutModal({ version, electronVersion, nodeVersion, reac
               </div>
             </div>
             <div className="modal-footer">
-              <button type="button" className="btn btn-primary" onClick={onClose} aria-label="Close">
+              <button type="button" className="btn btn-primary" onClick={onClose}>
                 {t('about.modals.buttons.close')}
               </button>
             </div>

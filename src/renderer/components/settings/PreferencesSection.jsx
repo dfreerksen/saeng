@@ -1,20 +1,25 @@
+import { useId } from 'react';
 import { getOS } from '../../js/os.js';
 import { useI18nT } from '../../js/i18nContext.js';
 
 export default function PreferencesSection({ settings, locales, onSettingsChange, onLocaleChange, onColorModeChange, showToast }) {
   const t = useI18nT();
+  // Ties each control to its visible name and description for screen readers.
+  const id = useId();
   const os = getOS();
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.preferences.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.preferences.title')}</div>
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.preferences.colorMode.label')}</div>
-          <div className="setting-desc">{t('settings.preferences.colorMode.description')}</div>
+          <div className="setting-name" id={`${id}-colorMode`}>{t('settings.preferences.colorMode.label')}</div>
+          <div className="setting-desc" id={`${id}-colorMode-desc`}>{t('settings.preferences.colorMode.description')}</div>
         </div>
         <select
+          aria-labelledby={`${id}-colorMode`}
+          aria-describedby={`${id}-colorMode-desc`}
           className="color-mode-select"
           value={settings.colorMode || 'auto'}
           onChange={(e) => onColorModeChange(e.target.value)}
@@ -27,27 +32,31 @@ export default function PreferencesSection({ settings, locales, onSettingsChange
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.preferences.language.label')}</div>
-          <div className="setting-desc">{t('settings.preferences.language.description')}</div>
+          <div className="setting-name" id={`${id}-language`}>{t('settings.preferences.language.label')}</div>
+          <div className="setting-desc" id={`${id}-language-desc`}>{t('settings.preferences.language.description')}</div>
         </div>
         <select
+          aria-labelledby={`${id}-language`}
+          aria-describedby={`${id}-language-desc`}
           className="locale-select"
           value={settings.locale || 'en'}
           onChange={(e) => onLocaleChange(e.target.value)}
         >
           {locales.map((l) => (
-            <option key={l.code} value={l.code}>{l.name}</option>
+            <option key={l.code} value={l.code} lang={l.code} dir={l.dir}>{l.name}</option>
           ))}
         </select>
       </div>
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.preferences.dashboard.label')}</div>
-          <div className="setting-desc">{t('settings.preferences.dashboard.description')}</div>
+          <div className="setting-name" id={`${id}-dashboard`}>{t('settings.preferences.dashboard.label')}</div>
+          <div className="setting-desc" id={`${id}-dashboard-desc`}>{t('settings.preferences.dashboard.description')}</div>
         </div>
         <label className="toggle">
           <input
+            aria-labelledby={`${id}-dashboard`}
+            aria-describedby={`${id}-dashboard-desc`}
             type="checkbox"
             checked={!!settings.dashboardEnabled}
             onChange={async (e) => {
@@ -62,10 +71,12 @@ export default function PreferencesSection({ settings, locales, onSettingsChange
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.preferences.iconMode.label')}</div>
-          <div className="setting-desc">{t('settings.preferences.iconMode.description')}</div>
+          <div className="setting-name" id={`${id}-iconMode`}>{t('settings.preferences.iconMode.label')}</div>
+          <div className="setting-desc" id={`${id}-iconMode-desc`}>{t('settings.preferences.iconMode.description')}</div>
         </div>
         <select
+          aria-labelledby={`${id}-iconMode`}
+          aria-describedby={`${id}-iconMode-desc`}
           className="icon-mode-select"
           value={settings.iconMode || 'both'}
           onChange={async (e) => {

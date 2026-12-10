@@ -78,12 +78,18 @@ describe('UpdateChecker.check()', () => {
 
   it('keeps the previous status when fetch throws', async () => {
     fetch.mockRejectedValue(new Error('network error'));
+    // The failure is logged on purpose; capture it so it doesn't clutter test output.
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const checker = new UpdateChecker('1.6.1');
+      const status = await checker.check();
 
-    const checker = new UpdateChecker('1.6.1');
-    const status = await checker.check();
-
-    expect(status.updateAvailable).toBe(false);
-    expect(status.latestVersion).toBeNull();
+      expect(status.updateAvailable).toBe(false);
+      expect(status.latestVersion).toBeNull();
+      expect(errorSpy).toHaveBeenCalledWith('Saeng: update check failed:', 'network error');
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('notifies the listener with the resulting status', async () => {

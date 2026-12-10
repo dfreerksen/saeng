@@ -12,8 +12,34 @@
   --saeng-border: #ddd8d0;
   --saeng-border-focus: #112b9d;
 
+  // Keyboard focus outline. Kept at 3:1+ contrast against both the page and
+  // input backgrounds in each theme.
+  --saeng-focus-ring-color: #112b9d;
+
+  // Status icon colors in the Mappings table. Each is 3:1+ against every row
+  // background in its theme (Bootstrap's own green/red are too dark on the
+  // dark rows, and its yellow too light on the light rows).
+  --saeng-status-up: #198754;
+  --saeng-status-down: #dc3545;
+  --saeng-status-warning: #997404;
+
   --saeng-bg-hover: #e3ded5;
-  --saeng-text-muted: #a39e97;
+
+  // Secondary text (hints, descriptions, labels, placeholders). Darkest it can
+  // be while still reading as secondary: 4.5:1 on every background it sits on,
+  // including hovered table rows.
+  --saeng-text-muted: #67625b;
+
+  // Text in semantic colors (badges, form errors, warnings, dashboard values).
+  // Bootstrap's base colors are under 4.5:1 for text here (yellow and cyan
+  // badly), so text uses darker shades from Bootstrap's own palette; tinted
+  // badge backgrounds still mix from the base colors.
+  --saeng-text-primary: #084298;
+  --saeng-text-success: #0f5132;
+  --saeng-text-danger: #842029;
+  --saeng-text-info: #055160;
+  --saeng-text-warning: #664d03;
+  --saeng-text-secondary: #495057;
 
   --saeng-radius-sm: 6px;
   --saeng-radius-md: 10px;
@@ -185,9 +211,20 @@
 
   --saeng-border: #43403c;
   --saeng-border-focus: #4c67e0;
+  --saeng-focus-ring-color: #8fa2ff;
+  --saeng-status-up: #75b798;
+  --saeng-status-down: #ea868f;
+  --saeng-status-warning: #ffc107;
 
   --saeng-bg-hover: #3a3733;
-  --saeng-text-muted: #6b6661;
+  --saeng-text-muted: #a49f9a;
+
+  --saeng-text-primary: #9ec5fe;
+  --saeng-text-success: #a3cfbb;
+  --saeng-text-danger: #f1aeb5;
+  --saeng-text-info: #0dcaf0;
+  --saeng-text-warning: #ffc107;
+  --saeng-text-secondary: #adb5bd;
 
   --bs-body-bg: #1c1b1a;
   --bs-body-bg-rgb: color-mix(in srgb, var(--bs-body-bg) 100%, transparent);

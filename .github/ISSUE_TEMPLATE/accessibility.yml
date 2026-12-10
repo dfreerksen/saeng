@@ -1,0 +1,111 @@
+name: ♿ Accessibility Issue
+description: Report something that makes Saeng hard or impossible to use with your setup
+title: "[A11Y]: "
+labels: ["accessibility"]
+assignees: ["dfreerksen"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us about an accessibility barrier 🤗 Reports like this help make Saeng better for everyone.
+
+        Fill in what you can — only the first two fields are required. You never need to share a diagnosis or other personal information. See [ACCESSIBILITY.md](https://github.com/dfreerksen/saeng/blob/master/ACCESSIBILITY.md) for more about how we handle these reports.
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: For example, "add a new mapping", "check whether my backend is up", or "find a request in the log".
+    validations:
+      required: true
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What went wrong?
+      description: Describe what happened and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in Saeng did it happen?
+      multiple: true
+      options:
+        - Dashboard
+        - Mappings
+        - Add or edit mapping
+        - Mocks
+        - Add or edit mock
+        - Log
+        - Settings
+        - Help
+        - About
+        - Tray or menu bar icon
+        - Installing or launching Saeng
+        - Documentation on GitHub
+        - Other or not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: If you can, list the steps that lead to the problem.
+      placeholder: |
+        1. Open '...'
+        2. Press Tab until '...'
+        3. Press Enter
+        4. Nothing is announced
+    validations:
+      required: false
+
+  - type: input
+    id: saeng-version
+    attributes:
+      label: Saeng version
+      description: Shown in the About dialog.
+      placeholder: e.g. 1.32.0
+    validations:
+      required: false
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: e.g. macOS 26.1, Windows 11 24H2, Ubuntu 24.04
+    validations:
+      required: false
+
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Assistive technology and version
+      description: Screen reader, magnifier, voice control, switch access, keyboard only, high contrast mode, or anything else you use.
+      placeholder: e.g. VoiceOver on macOS 26.1, NVDA 2025.3, keyboard only
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How much does this affect you?
+      description: Optional — the maintainer will confirm this during triage.
+      options:
+        - "Critical: I can't complete the task at all"
+        - "Serious: very difficult, but there's a workaround"
+        - "Moderate: annoying or inconsistent, but I can get it done"
+        - "Minor: small issue, little impact"
+        - "Not sure"
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Anything else?
+      description: Screenshots, screen recordings, or other details — only if you're comfortable sharing them.
+    validations:
+      required: false

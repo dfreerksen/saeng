@@ -167,3 +167,35 @@ describe('PreferencesSection — icon mode', () => {
     expect(options[2]).toHaveTextContent('settings.preferences.iconMode.options.dock.windows');
   });
 });
+
+describe('PreferencesSection — accessibility', () => {
+  it('ties every control to its visible name and description', () => {
+    const { container } = renderSection();
+    const controls = container.querySelectorAll('input, select');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(control).toHaveAccessibleName();
+      expect(control).toHaveAccessibleDescription();
+    }
+  });
+
+  it('names a control after its setting label', () => {
+    renderSection();
+    expect(screen.getByRole('combobox', { name: 'settings.preferences.colorMode.label' })).toHaveAccessibleDescription('settings.preferences.colorMode.description');
+  });
+});
+
+describe('PreferencesSection — language names', () => {
+  it('marks each language name with its own language and direction', () => {
+    renderSection({
+      locales: [
+        { code: 'en', name: 'English', dir: 'ltr' },
+        { code: 'ar', name: 'العربية', dir: 'rtl' },
+        { code: 'ja', name: '日本語', dir: 'ltr' },
+      ],
+    });
+    expect(screen.getByRole('option', { name: 'العربية' })).toHaveAttribute('lang', 'ar');
+    expect(screen.getByRole('option', { name: 'العربية' })).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByRole('option', { name: '日本語' })).toHaveAttribute('lang', 'ja');
+  });
+});

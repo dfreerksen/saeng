@@ -93,3 +93,13 @@ describe('HeaderListEditor', () => {
     expect(screen.getByLabelText('mappings.modals.manage.form.headers.remove')).toBeInTheDocument();
   });
 });
+
+describe('HeaderListEditor — accessibility', () => {
+  it('groups the rows under the list label and names each input', () => {
+    renderEditor({ label: 'Request Headers', hint: 'Hint text', headers: [{ name: 'X-A', value: '1' }] });
+    const group = screen.getByRole('group', { name: /Request Headers/ });
+    expect(group).toHaveAccessibleDescription('Hint text');
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.headers.name.placeholder' })).toHaveValue('X-A');
+    expect(screen.getByRole('textbox', { name: 'mappings.modals.manage.form.headers.value.placeholder' })).toHaveValue('1');
+  });
+});

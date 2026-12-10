@@ -22,6 +22,9 @@ export default memo(function HelpView({ locale }) {
   const [history, setHistory] = useState([{ path: HOME_DOC, anchor: '' }]);
   const [query, setQuery] = useState('');
   const articleRef = useRef(null);
+  // Set when a link inside the article is followed: the link is replaced (or,
+  // for an in-page anchor, left behind), so focus moves to where it led.
+  const moveFocusRef = useRef(false);
 
   const current = history[history.length - 1];
   const doc = getDoc(current.path) ?? getDoc(HOME_DOC);
@@ -36,10 +39,19 @@ export default memo(function HelpView({ locale }) {
     const heading = findHeading(article, current.anchor);
     if (heading && typeof heading.scrollIntoView === 'function') {
       heading.scrollIntoView({ block: 'start' });
-      return;
+    } else {
+      const scroller = article.closest('.content');
+      if (scroller) scroller.scrollTop = 0;
     }
-    const scroller = article.closest('.content');
-    if (scroller) scroller.scrollTop = 0;
+    // Following a link in the article replaces the content under keyboard
+    // focus, which would otherwise drop to the top of the window. Put focus
+    // where the link led instead: the target heading, or the new article.
+    if (moveFocusRef.current) {
+      moveFocusRef.current = false;
+      const target = heading ?? article;
+      if (target !== article) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
   }, [current]);
 
   const navigate = useCallback((path, anchor = '') => {
@@ -69,8 +81,10 @@ export default memo(function HelpView({ locale }) {
     if (resolved.type === 'external') {
       window.electronAPI.app.openExternal(resolved.url);
     } else if (resolved.type === 'doc') {
+      moveFocusRef.current = true;
       navigate(resolved.path, resolved.anchor);
     } else {
+      moveFocusRef.current = true;
       navigate(current.path, resolved.anchor);
     }
   }, [current.path, navigate]);
@@ -85,6 +99,7 @@ export default memo(function HelpView({ locale }) {
         <button
           type="button"
           className={`help-nav-item${item.path === doc.path ? ' active' : ''}`}
+          aria-current={item.path === doc.path ? 'page' : undefined}
           lang="en"
           onClick={() => openDoc(item.path)}
         >
@@ -99,11 +114,11 @@ export default memo(function HelpView({ locale }) {
       <header className="container-fluid p-0 mb-3">
         <div className="d-flex justify-content-between align-items-center">
           <div>
-            <h4 className="m-0">
-              <i className="bi bi-question-circle me-2" />
+            <h1 className="h4 m-0">
+              <i className="bi bi-question-circle me-2" aria-hidden="true" />
               {t('help.title')}
-            </h4>
-            <h6 className="subtitle">{t('help.subtitle')}</h6>
+            </h1>
+            <p className="subtitle h6">{t('help.subtitle')}</p>
           </div>
           <div className="d-flex gap-2">
             <button
@@ -149,7 +164,7 @@ export default memo(function HelpView({ locale }) {
           ) : (
             HELP_GROUPS.map((group) => (
               <div key={group} className="help-nav-group">
-                <div className="help-nav-group-title">{t(`help.group.${group}`)}</div>
+                <div className="help-nav-group-title" role="heading" aria-level="2">{t(`help.group.${group}`)}</div>
                 <ul className="help-nav-list">
                   {HELP_DOCS.filter((item) => item.group === group).map(renderNavItem)}
                 </ul>
@@ -162,6 +177,7 @@ export default memo(function HelpView({ locale }) {
         <article
           ref={articleRef}
           className="help-doc"
+          tabIndex={-1}
           lang="en"
           dir="ltr"
           onClick={handleArticleClick}

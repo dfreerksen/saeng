@@ -141,3 +141,14 @@ describe('ConditionListEditor', () => {
     expect(screen.getByLabelText('mocks.modals.manage.form.conditions.remove')).toBeInTheDocument();
   });
 });
+
+describe('ConditionListEditor — accessibility', () => {
+  it('groups the rows under the list label and names each control', () => {
+    renderEditor({ conditions: [{ type: 'header', key: 'x-a', operator: 'equals', value: '1' }] });
+    expect(screen.getByRole('group', { name: /mocks\.modals\.manage\.form\.conditions\.label/ })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'mocks.modals.manage.form.conditions.type.label' })).toHaveValue('header');
+    expect(screen.getByRole('combobox', { name: 'mocks.modals.manage.form.conditions.operator.label' })).toHaveValue('equals');
+    expect(screen.getByRole('textbox', { name: 'mocks.modals.manage.form.conditions.key.placeholder' })).toHaveValue('x-a');
+    expect(screen.getByRole('textbox', { name: 'mocks.modals.manage.form.conditions.value.placeholder' })).toHaveValue('1');
+  });
+});

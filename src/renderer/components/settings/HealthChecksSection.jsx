@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useI18nT } from '../../js/i18nContext.js';
 
 const HEALTH_CHECK_INTERVAL_MIN_S = 5;
@@ -24,6 +24,8 @@ function clampHealthCheckTimeoutMs(value) {
 
 export default function HealthChecksSection({ settings, onSettingsChange, showToast }) {
   const t = useI18nT();
+  // Ties each control to its visible name and description for screen readers.
+  const id = useId();
   const [healthCheckIntervalDraft, setHealthCheckIntervalDraft] = useState(
     String(Math.round((settings.healthCheckIntervalMs ?? HEALTH_CHECK_INTERVAL_DEFAULT_S * 1000) / 1000))
   );
@@ -68,15 +70,17 @@ export default function HealthChecksSection({ settings, onSettingsChange, showTo
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.healthChecks.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.healthChecks.title')}</div>
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.healthChecks.enableCheck.label')}</div>
-          <div className="setting-desc">{t('settings.healthChecks.enableCheck.description')}</div>
+          <div className="setting-name" id={`${id}-enableCheck`}>{t('settings.healthChecks.enableCheck.label')}</div>
+          <div className="setting-desc" id={`${id}-enableCheck-desc`}>{t('settings.healthChecks.enableCheck.description')}</div>
         </div>
         <label className="toggle">
           <input
+            aria-labelledby={`${id}-enableCheck`}
+            aria-describedby={`${id}-enableCheck-desc`}
             type="checkbox"
             checked={!!settings.healthCheckEnabled}
             onChange={async (e) => {
@@ -93,8 +97,8 @@ export default function HealthChecksSection({ settings, onSettingsChange, showTo
         <>
           <div className="setting-row">
             <div className="setting-info">
-              <div className="setting-name">{t('settings.healthChecks.interval.label')}</div>
-              <div className="setting-desc">
+              <div className="setting-name" id={`${id}-interval`}>{t('settings.healthChecks.interval.label')}</div>
+              <div className="setting-desc" id={`${id}-interval-desc`}>
                 {t('settings.healthChecks.interval.description', {
                   min: HEALTH_CHECK_INTERVAL_MIN_S,
                   max: HEALTH_CHECK_INTERVAL_MAX_S,
@@ -102,6 +106,8 @@ export default function HealthChecksSection({ settings, onSettingsChange, showTo
               </div>
             </div>
             <input
+              aria-labelledby={`${id}-interval`}
+              aria-describedby={`${id}-interval-desc`}
               className="health-check-interval-input"
               type="number"
               min={HEALTH_CHECK_INTERVAL_MIN_S}
@@ -114,8 +120,8 @@ export default function HealthChecksSection({ settings, onSettingsChange, showTo
 
           <div className="setting-row">
             <div className="setting-info">
-              <div className="setting-name">{t('settings.healthChecks.timeout.label')}</div>
-              <div className="setting-desc">
+              <div className="setting-name" id={`${id}-timeout`}>{t('settings.healthChecks.timeout.label')}</div>
+              <div className="setting-desc" id={`${id}-timeout-desc`}>
                 {t('settings.healthChecks.timeout.description', {
                   min: HEALTH_CHECK_TIMEOUT_MIN_MS,
                   max: HEALTH_CHECK_TIMEOUT_MAX_MS,
@@ -123,6 +129,8 @@ export default function HealthChecksSection({ settings, onSettingsChange, showTo
               </div>
             </div>
             <input
+              aria-labelledby={`${id}-timeout`}
+              aria-describedby={`${id}-timeout-desc`}
               className="health-check-timeout-input"
               type="number"
               min={HEALTH_CHECK_TIMEOUT_MIN_MS}

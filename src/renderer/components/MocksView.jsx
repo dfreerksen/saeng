@@ -45,13 +45,13 @@ export default memo(function MocksView({ mocks, mappings, mockableMappings, setM
       <header className="container-fluid p-0 mb-3">
         <div className="d-flex justify-content-between align-items-center">
           <div>
-            <h4 className="m-0">
-              <i className="bi bi-magic me-2" />
+            <h1 className="h4 m-0">
+              <i className="bi bi-magic me-2" aria-hidden="true" />
               {t('mocks.title')}
-            </h4>
-            <h6 className="subtitle">{t('mocks.subtitle')}</h6>
+            </h1>
+            <p className="subtitle h6">{t('mocks.subtitle')}</p>
           </div>
-          <div className="btn-group" role="group" aria-label="Actions">
+          <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={t('mocks.actions.import')}>
               <button className="btn btn-outline-secondary" onClick={onImport}>
                 <i className="bi bi-upload" />
@@ -124,6 +124,10 @@ export default memo(function MocksView({ mocks, mappings, mockableMappings, setM
                       <label className="toggle">
                         <input
                           type="checkbox"
+                          aria-label={t('mocks.table.toggleMock', {
+                            method: mock.method === '*' ? t('mocks.modals.manage.form.method.any') : mock.method,
+                            path: mock.pathPattern,
+                          })}
                           checked={mock.enabled}
                           disabled={mappingDisabled}
                           onChange={() => handleToggle(mock.id)}

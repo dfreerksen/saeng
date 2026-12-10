@@ -1,0 +1,49 @@
+// Windows High Contrast and other forced-colors modes replace the app's colors
+// with the user's system colors, and drop author backgrounds. Anything that
+// shows state only with a background (the current view, a selected row, a
+// switch being on) would vanish, so draw it with system colors here instead.
+@media (forced-colors: active) {
+  // Switches: the knob and the "on" track are backgrounds.
+  .toggle-track {
+    background: canvas;
+    border-color: canvastext;
+    forced-color-adjust: none;
+
+    &::before {
+      background: canvastext;
+    }
+  }
+
+  .toggle input:checked + .toggle-track {
+    background: highlight;
+    border-color: highlight;
+
+    &::before {
+      background: highlighttext;
+    }
+  }
+
+  .toggle input:disabled + .toggle-track {
+    border-color: graytext;
+
+    &::before {
+      background: graytext;
+    }
+  }
+
+  // The current view, Help article, log filter and detail tab.
+  .nav-item.active,
+  .help-nav-item.active,
+  .log-filter-btn.active,
+  .log-detail-tab.active {
+    background: highlight;
+    color: highlighttext;
+    forced-color-adjust: none;
+  }
+
+  // The selected log row. A border, not a fill, so the badges inside keep
+  // their own (forced) colors.
+  .log-row.selected > td {
+    border-block: 2px solid highlight;
+  }
+}

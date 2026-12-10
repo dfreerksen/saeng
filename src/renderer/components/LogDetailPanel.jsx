@@ -164,13 +164,16 @@ export default function LogDetailPanel({ entry, settings, detailTab, setDetailTa
   const tabs = ['general', 'queryParams', 'headers', 'response'];
   const canConvert = !entry.websocket && entry.status != null;
   return (
-    <div className="log-detail-panel">
+    // A named region, so screen reader users can jump straight to the details.
+    <section className="log-detail-panel" aria-label={t('log.table.details')}>
       <div className="log-detail-bar">
         <div className="log-detail-tabs">
           {tabs.map((tab) => (
             <button
               key={tab}
+              type="button"
               className={`log-detail-tab${detailTab === tab ? ' active' : ''}`}
+              aria-pressed={detailTab === tab}
               onClick={() => setDetailTab(tab)}
             >
               {t(`log.detail.${tab}`)}
@@ -185,11 +188,11 @@ export default function LogDetailPanel({ entry, settings, detailTab, setDetailTa
               disabled={!canConvert}
               aria-label={t('log.actions.convertToMock')}
             >
-              <i className="bi bi-magic" />
+              <i className="bi bi-magic" aria-hidden="true" />
             </button>
           </Tooltip>
           <button className="log-detail-close" onClick={onClose} aria-label={t('log.detail.close')}>
-            <i className="bi bi-x-lg" />
+            <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -199,6 +202,6 @@ export default function LogDetailPanel({ entry, settings, detailTab, setDetailTa
         {detailTab === 'headers' && <HeadersTab entry={entry} settings={settings} t={t} />}
         {detailTab === 'response' && <ResponseTab entry={entry} settings={settings} t={t} />}
       </div>
-    </div>
+    </section>
   );
 }

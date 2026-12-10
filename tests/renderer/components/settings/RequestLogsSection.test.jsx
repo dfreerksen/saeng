@@ -174,3 +174,20 @@ describe('RequestLogsSection — log body', () => {
     expect(onSettingsChange).toHaveBeenCalledWith({ logBodyEnabled: true });
   });
 });
+
+describe('RequestLogsSection — accessibility', () => {
+  it('ties every control to its visible name and description', () => {
+    const { container } = renderSection({ settings: { ...SAMPLE_SETTINGS, loggingEnabled: true } });
+    const controls = container.querySelectorAll('input, select');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(control).toHaveAccessibleName();
+      expect(control).toHaveAccessibleDescription();
+    }
+  });
+
+  it('names a control after its setting label', () => {
+    renderSection({ settings: { ...SAMPLE_SETTINGS, loggingEnabled: true } });
+    expect(screen.getByRole('checkbox', { name: 'settings.requestLogs.logHeaders.label' })).toHaveAccessibleDescription('settings.requestLogs.logHeaders.description');
+  });
+});

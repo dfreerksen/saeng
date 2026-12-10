@@ -82,4 +82,121 @@ describe('Modal', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  describe('dialog semantics and focus', () => {
+    it('is a modal dialog named after its .modal-title', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <h1 className="modal-title">Edit Mapping</h1>
+        </Modal>
+      );
+      const dialog = screen.getByRole('dialog', { name: 'Edit Mapping' });
+      expect(dialog).toHaveAttribute('aria-modal', 'true');
+    });
+
+    it('keeps an id the title already has', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <h1 className="modal-title" id="my-title">Title</h1>
+        </Modal>
+      );
+      expect(screen.getByRole('dialog')).toHaveAttribute('aria-labelledby', 'my-title');
+    });
+
+    it('can be named by an element marked data-modal-title', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <div data-modal-title>Saeng</div>
+        </Modal>
+      );
+      expect(screen.getByRole('dialog', { name: 'Saeng' })).toBeInTheDocument();
+    });
+
+    it('moves focus to the dialog when it opens', () => {
+      render(<Modal onClose={() => {}}><button>Inside</button></Modal>);
+      expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    });
+
+    it('leaves focus on a field the modal content focused itself', () => {
+      function FocusesField() {
+        return <input aria-label="Field" ref={(el) => el?.focus()} />;
+      }
+      render(<Modal onClose={() => {}}><FocusesField /></Modal>);
+      expect(document.activeElement).toBe(screen.getByLabelText('Field'));
+    });
+
+    it('returns focus to the element that opened it on close', () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      const { unmount } = render(<Modal onClose={() => {}}><button>Inside</button></Modal>);
+      expect(document.activeElement).not.toBe(opener);
+      unmount();
+      expect(document.activeElement).toBe(opener);
+      opener.remove();
+    });
+
+    it('wraps Tab from the last control to the first', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <button>First</button>
+          <button>Last</button>
+        </Modal>
+      );
+      screen.getByText('Last').focus();
+      const event = fireEvent.keyDown(document, { key: 'Tab' });
+      expect(event).toBe(false); // default prevented
+      expect(document.activeElement).toBe(screen.getByText('First'));
+    });
+
+    it('wraps Shift+Tab from the first control to the last', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <button>First</button>
+          <button>Last</button>
+        </Modal>
+      );
+      screen.getByText('First').focus();
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(screen.getByText('Last'));
+    });
+
+    it('sends Shift+Tab from the dialog itself to the last control', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <button>First</button>
+          <button>Last</button>
+        </Modal>
+      );
+      expect(document.activeElement).toBe(screen.getByRole('dialog'));
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(screen.getByText('Last'));
+    });
+
+    it('lets Tab move normally between controls in the middle', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <button>First</button>
+          <button>Middle</button>
+          <button>Last</button>
+        </Modal>
+      );
+      screen.getByText('First').focus();
+      const event = fireEvent.keyDown(document, { key: 'Tab' });
+      expect(event).toBe(true); // browser handles it
+    });
+
+    it('skips disabled controls when wrapping', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <button>First</button>
+          <button>Last</button>
+          <button disabled>Disabled</button>
+        </Modal>
+      );
+      screen.getByText('Last').focus();
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(document.activeElement).toBe(screen.getByText('First'));
+    });
+  });
 });

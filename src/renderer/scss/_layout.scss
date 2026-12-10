@@ -14,6 +14,21 @@
   }
 }
 
+// Honour the system's reduce-motion setting. Near-zero rather than none:
+// LoadingScreen waits for this fade's transitionend before showing the app,
+// and a transition that doesn't run never fires one. (Bootstrap's own fades
+// already respect the setting.)
+@media (prefers-reduced-motion: reduce) {
+  .app-loading {
+    transition-delay: 0s;
+    transition-duration: 0.01ms;
+  }
+
+  .log-detail-sections summary::before {
+    transition: none;
+  }
+}
+
 .app-loading-logo {
   margin-bottom: 20px;
   max-width: 160px;
@@ -48,7 +63,7 @@
   background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
   border: 1px solid var(--bs-warning);
   border-radius: 20px;
-  color: var(--bs-warning);
+  color: var(--saeng-text-warning);
   cursor: pointer;
   display: flex;
   font-size: 0.8rem;

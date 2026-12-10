@@ -1,4 +1,4 @@
-import { memo, useState, useMemo } from 'react';
+import { memo, useState, useMemo, useRef } from 'react';
 import { FILTER_TABS, matchesFilter } from '../js/logFilter.js';
 import { statusBadgeClass } from '../js/utils.js';
 import Tooltip from './utilities/Tooltip.jsx';
@@ -46,6 +46,17 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
     [entries, selectedId]
   );
 
+  // Each request's row button, so focus can go back to it when its details close.
+  const rowButtonsRef = useRef(new Map());
+
+  function closeDetails() {
+    const button = rowButtonsRef.current.get(selectedId);
+    setSelectedId(null);
+    // The close button disappears with the panel; without this, keyboard focus
+    // would drop to the top of the window.
+    button?.focus();
+  }
+
   function selectEntry(id) {
     if (selectedId === id) {
       setSelectedId(null);
@@ -60,13 +71,13 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
       <header className="container-fluid p-0 mb-3">
         <div className="d-flex justify-content-between align-items-center">
           <div>
-            <h4 className="m-0">
-              <i className="bi bi-list-columns-reverse me-2" />
+            <h1 className="h4 m-0">
+              <i className="bi bi-list-columns-reverse me-2" aria-hidden="true" />
               {t('log.title')}
-            </h4>
-            <h6 className="subtitle">{t('log.subtitle')}</h6>
+            </h1>
+            <p className="subtitle h6">{t('log.subtitle')}</p>
           </div>
-          <div className="btn-group" role="group" aria-label="Actions">
+          <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={t('log.actions.exportHar')}>
               <button className="btn btn-outline-secondary" onClick={onExportHar} disabled={entries.length === 0}>
                 <i className="bi bi-download" />
@@ -84,10 +95,11 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
       </header>
 
       <div className="log-search-bar">
-        <i className="bi bi-search log-search-icon" />
+        <i className="bi bi-search log-search-icon" aria-hidden="true" />
         <input
           type="text"
           className="log-search-input"
+          aria-label={t('log.search.placeholder')}
           placeholder={t('log.search.placeholder')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -99,11 +111,13 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
         )}
       </div>
 
-      <div className="log-filter-bar">
+      <div className="log-filter-bar" role="group" aria-label={t('log.filter.label')}>
         {FILTER_TABS.map((f) => (
           <button
             key={f}
+            type="button"
             className={`log-filter-btn${activeFilter === f ? ' active' : ''}`}
+            aria-pressed={activeFilter === f}
             onClick={() => setActiveFilter(f)}
           >
             {t(`log.filter.${f}`)}
@@ -146,7 +160,23 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
                       <span className={`badge badge-${entry.https ? 'https' : 'http'}`}>{entry.method}</span>
                     </td>
                     <td className="domain-cell">{entry.hostname}</td>
-                    <td className="log-path-cell">{entry.path}</td>
+                    <td className="log-path-cell">
+                      {/* The row's onClick handles mouse clicks; this button makes each
+                          request reachable by Tab. Enter/Space fire a click that bubbles
+                          to the row, so it needs no handler of its own. */}
+                      <button
+                        type="button"
+                        className="log-row-button"
+                        ref={(el) => {
+                          if (el) rowButtonsRef.current.set(entry.id, el);
+                          else rowButtonsRef.current.delete(entry.id);
+                        }}
+                        aria-label={`${entry.method} ${entry.hostname}${entry.path}`}
+                        aria-pressed={selectedId === entry.id}
+                      >
+                        {entry.path}
+                      </button>
+                    </td>
                     <td>
                       <span className={`badge ${statusBadgeClass(entry.status)}`} title={entry.error || undefined}>
                         {entry.status ?? '—'}
@@ -170,7 +200,7 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
               settings={settings}
               detailTab={detailTab}
               setDetailTab={setDetailTab}
-              onClose={() => setSelectedId(null)}
+              onClose={closeDetails}
               onConvertToMock={onConvertToMock}
             />
           )}

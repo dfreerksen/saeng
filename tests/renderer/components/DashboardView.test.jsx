@@ -13,10 +13,13 @@ vi.mock('chart.js', () => ({
 }));
 
 vi.mock('react-chartjs-2', () => ({
-  Line: () => <canvas data-testid="chart" />,
+  // Mirrors react-chartjs-2, which renders <canvas role="img"> and passes
+  // extra props such as aria-label through to it.
+  Line: ({ 'aria-label': ariaLabel }) => <canvas data-testid="chart" role="img" aria-label={ariaLabel} />,
 }));
 
-import DashboardView from '../../../src/renderer/components/DashboardView.jsx';
+import DashboardView, { summarizeSeries } from '../../../src/renderer/components/DashboardView.jsx';
+import { I18nContext } from '../../../src/renderer/js/i18nContext.js';
 
 const t = (key) => key;
 
@@ -243,5 +246,55 @@ describe('DashboardView — groups', () => {
     renderDashboard({ mocks: [] });
     const empties = screen.getAllByText('dashboard.groups.empty');
     expect(empties.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('summarizeSeries', () => {
+  it('reports the latest value, the peak, and the average over all minutes', () => {
+    expect(summarizeSeries([0, 4, 2], [0, 4, 2])).toEqual({ latest: 2, peak: 4, average: 2 });
+  });
+
+  it('can average only over minutes that had requests', () => {
+    // An idle minute has no latency, not 0 ms latency.
+    expect(summarizeSeries([0, 40, 20], [0, 2, 1], { activeMinutesOnly: true }))
+      .toEqual({ latest: 20, peak: 40, average: 30 });
+  });
+
+  it('rounds the average to one decimal place', () => {
+    expect(summarizeSeries([1, 0, 0], [1, 0, 0]).average).toBe(0.3);
+  });
+
+  it('handles an empty series', () => {
+    expect(summarizeSeries([], [])).toEqual({ latest: 0, peak: 0, average: 0 });
+  });
+});
+
+describe('DashboardView — chart text alternatives', () => {
+  it('gives each chart a text summary screen readers can read', () => {
+    const tv = (key, vars) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
+    render(
+      <I18nContext value={tv}>
+        <DashboardView
+          entries={SAMPLE_ENTRIES}
+          mappings={[]}
+          mocks={[]}
+          healthStatuses={{}}
+          settings={{ loggingEnabled: true, healthCheckEnabled: false }}
+          proxyRunning={false}
+        />
+      </I18nContext>
+    );
+    const charts = screen.getAllByRole('img').filter((el) => el.tagName === 'CANVAS');
+    expect(charts).toHaveLength(3);
+    // Both sample entries land in the current minute: 2 requests, 1 error, 10 ms and 50 ms.
+    expect(charts[0]).toHaveAccessibleName(
+      'dashboard.charts.summary {"title":"dashboard.charts.requestsPerMin","minutes":30,"latest":2,"peak":2,"average":0.1}'
+    );
+    expect(charts[1]).toHaveAccessibleName(
+      'dashboard.charts.summary {"title":"dashboard.charts.errorRate","minutes":30,"latest":50,"peak":50,"average":50}'
+    );
+    expect(charts[2]).toHaveAccessibleName(
+      'dashboard.charts.summary {"title":"dashboard.charts.latency","minutes":30,"latest":30,"peak":30,"average":30}'
+    );
   });
 });

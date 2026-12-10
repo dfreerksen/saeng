@@ -429,6 +429,44 @@ describe('MappingsView — health status', () => {
     });
     expect(container.querySelector('.health-dot')).toHaveClass('unknown');
   });
+
+  it('gives the status a text name, a keyboard stop, and a distinct icon per state', () => {
+    const { container, rerender } = renderMappingsView({
+      mappings: [SAMPLE_MAPPINGS[0]],
+      healthStatuses: { 1: { id: '1', status: 'up', latencyMs: 12, error: null } },
+    });
+    const up = screen.getByRole('img', { name: 'mappings.table.health.up' });
+    expect(up).toHaveAttribute('tabindex', '0');
+    expect(up).toHaveClass('bi-check-circle-fill');
+
+    rerender(
+      <MappingsView
+        mappings={[SAMPLE_MAPPINGS[0]]}
+        setMappings={vi.fn()}
+        proxyRunning
+        settings={{ httpsEnabled: false, healthCheckEnabled: true }}
+        healthStatuses={{ 1: { id: '1', status: 'down', latencyMs: 2000, error: 'timeout' } }}
+        onAdd={vi.fn()}
+        onEdit={vi.fn()}
+        onExport={vi.fn()}
+        onImport={vi.fn()}
+        showToast={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('img', { name: 'mappings.table.health.down' })).toHaveClass('bi-x-circle-fill');
+    expect(container.querySelector('.health-dot')).not.toHaveClass('bi-check-circle-fill');
+  });
+});
+
+describe('MappingsView — indicator icons', () => {
+  it('names the mock and path-rewrite indicators and makes them keyboard-focusable', () => {
+    renderMappingsView({
+      mappings: [{ ...SAMPLE_MAPPINGS[0], mocksEnabled: true, pathRewriteFrom: '/api', pathRewriteTo: '' }],
+    });
+    for (const name of ['mappings.table.mocksEnabled', 'mappings.table.pathRewrite']) {
+      expect(screen.getByRole('img', { name })).toHaveAttribute('tabindex', '0');
+    }
+  });
 });
 
 describe('MappingsView — copy', () => {
@@ -494,5 +532,13 @@ describe('MappingsView — invalid domains', () => {
       mappings: [...SAMPLE_MAPPINGS, { id: 'bad', domain: 'mybank.com', port: 443, https: true, enabled: true }],
     });
     expect(container.querySelectorAll('.invalid-domain-indicator')).toHaveLength(1);
+  });
+});
+
+describe('MappingsView — switch labels', () => {
+  it('names the enable switch of each mapping and of each group', () => {
+    renderMappingsView({ mappings: SAMPLE_MAPPINGS });
+    expect(screen.getAllByRole('checkbox', { name: 'mappings.table.toggleMapping' })).toHaveLength(2);
+    expect(screen.getByRole('checkbox', { name: 'mappings.table.groupToggleAllLabel' })).toBeInTheDocument();
   });
 });

@@ -75,3 +75,11 @@ describe('MockRegexHelpPane — copy to clipboard', () => {
     expect(showToast).toHaveBeenCalledWith('flash.copied:{"url":"^/api/users$"}', 'success');
   });
 });
+
+describe('MockRegexHelpPane — accessibility', () => {
+  it('has a heading and no empty table headers', () => {
+    renderPane();
+    expect(screen.getByRole('heading', { level: 2, name: 'mocks.modals.manage.help.title' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'mocks.modals.manage.help.copy' })).toBeInTheDocument();
+  });
+});

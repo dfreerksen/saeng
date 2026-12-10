@@ -125,7 +125,7 @@ export function resolveDocLink(fromPath, href) {
 
   const fromDir = fromPath.includes('/') ? fromPath.slice(0, fromPath.lastIndexOf('/') + 1) : '';
   // Resolve relative to the repo root (docs live under docs/) so links that
-  // point out of docs/ (e.g. ../.github/CONTRIBUTING.md) still resolve.
+  // point out of docs/ (e.g. ../CONTRIBUTING.md) still resolve.
   const repoPath = normalizePath(`docs/${fromDir}${target}`);
   if (repoPath === null) return null;
 

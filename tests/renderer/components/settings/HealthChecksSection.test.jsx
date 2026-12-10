@@ -170,3 +170,20 @@ describe('HealthChecksSection — timeout', () => {
     expect(showToast).toHaveBeenCalledWith('flash.settings.updated', 'info');
   });
 });
+
+describe('HealthChecksSection — accessibility', () => {
+  it('ties every control to its visible name and description', () => {
+    const { container } = renderSection({ settings: { ...SAMPLE_SETTINGS, healthCheckEnabled: true } });
+    const controls = container.querySelectorAll('input, select');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(control).toHaveAccessibleName();
+      expect(control).toHaveAccessibleDescription();
+    }
+  });
+
+  it('names a control after its setting label', () => {
+    renderSection({ settings: { ...SAMPLE_SETTINGS, healthCheckEnabled: true } });
+    expect(screen.getByRole('spinbutton', { name: 'settings.healthChecks.interval.label' })).toHaveAccessibleDescription('settings.healthChecks.interval.description');
+  });
+});

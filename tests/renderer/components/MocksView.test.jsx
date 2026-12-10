@@ -309,3 +309,14 @@ describe('MocksView — active state', () => {
     expect(container.querySelector('#view-mocks')).toHaveClass('active');
   });
 });
+
+describe('MocksView — switch labels', () => {
+  it('names the enable switch of each mock', () => {
+    const { container } = renderMocksView({
+      mocks: [{ id: 'k1', mappingId: SAMPLE_MAPPINGS[0].id, method: 'GET', pathPattern: '^/a$', statusCode: 200, enabled: true }],
+    });
+    for (const box of container.querySelectorAll('input[type="checkbox"]')) {
+      expect(box).toHaveAccessibleName('mocks.table.toggleMock');
+    }
+  });
+});

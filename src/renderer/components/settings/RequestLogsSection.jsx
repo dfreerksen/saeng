@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useI18nT } from '../../js/i18nContext.js';
 
 const LOG_MAX_ENTRIES_MIN = 100;
@@ -16,6 +16,8 @@ function clampLogMaxEntries(value) {
 
 export default function RequestLogsSection({ settings, onSettingsChange, showToast }) {
   const t = useI18nT();
+  // Ties each control to its visible name and description for screen readers.
+  const id = useId();
   const [logMaxEntriesDraft, setLogMaxEntriesDraft] = useState(
     String(settings.logMaxEntries ?? LOG_MAX_ENTRIES_DEFAULT)
   );
@@ -39,15 +41,17 @@ export default function RequestLogsSection({ settings, onSettingsChange, showToa
 
   return (
     <div className="settings-section">
-      <div className="settings-section-title">{t('settings.requestLogs.title')}</div>
+      <div className="settings-section-title" role="heading" aria-level="2">{t('settings.requestLogs.title')}</div>
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-name">{t('settings.requestLogs.logRequests.label')}</div>
-          <div className="setting-desc">{t('settings.requestLogs.logRequests.description')}</div>
+          <div className="setting-name" id={`${id}-logRequests`}>{t('settings.requestLogs.logRequests.label')}</div>
+          <div className="setting-desc" id={`${id}-logRequests-desc`}>{t('settings.requestLogs.logRequests.description')}</div>
         </div>
         <label className="toggle">
           <input
+            aria-labelledby={`${id}-logRequests`}
+            aria-describedby={`${id}-logRequests-desc`}
             type="checkbox"
             checked={!!settings.loggingEnabled}
             onChange={async (e) => {
@@ -64,8 +68,8 @@ export default function RequestLogsSection({ settings, onSettingsChange, showToa
         <>
           <div className="setting-row">
             <div className="setting-info">
-              <div className="setting-name">{t('settings.requestLogs.logMaxEntries.label')}</div>
-              <div className="setting-desc">
+              <div className="setting-name" id={`${id}-logMaxEntries`}>{t('settings.requestLogs.logMaxEntries.label')}</div>
+              <div className="setting-desc" id={`${id}-logMaxEntries-desc`}>
                 {t('settings.requestLogs.logMaxEntries.description', {
                   min: LOG_MAX_ENTRIES_MIN.toLocaleString(),
                   max: LOG_MAX_ENTRIES_MAX.toLocaleString(),
@@ -73,6 +77,8 @@ export default function RequestLogsSection({ settings, onSettingsChange, showToa
               </div>
             </div>
             <input
+              aria-labelledby={`${id}-logMaxEntries`}
+              aria-describedby={`${id}-logMaxEntries-desc`}
               className="log-max-entries-input"
               type="number"
               min={LOG_MAX_ENTRIES_MIN}
@@ -86,11 +92,13 @@ export default function RequestLogsSection({ settings, onSettingsChange, showToa
 
           <div className="setting-row">
             <div className="setting-info">
-              <div className="setting-name">{t('settings.requestLogs.logHeaders.label')}</div>
-              <div className="setting-desc">{t('settings.requestLogs.logHeaders.description')}</div>
+              <div className="setting-name" id={`${id}-logHeaders`}>{t('settings.requestLogs.logHeaders.label')}</div>
+              <div className="setting-desc" id={`${id}-logHeaders-desc`}>{t('settings.requestLogs.logHeaders.description')}</div>
             </div>
             <label className="toggle">
               <input
+                aria-labelledby={`${id}-logHeaders`}
+                aria-describedby={`${id}-logHeaders-desc`}
                 type="checkbox"
                 checked={!!settings.logHeadersEnabled}
                 onChange={async (e) => {
@@ -105,13 +113,15 @@ export default function RequestLogsSection({ settings, onSettingsChange, showToa
 
           <div className="setting-row">
             <div className="setting-info">
-              <div className="setting-name">{t('settings.requestLogs.logBody.label')}</div>
-              <div className="setting-desc">
+              <div className="setting-name" id={`${id}-logBody`}>{t('settings.requestLogs.logBody.label')}</div>
+              <div className="setting-desc" id={`${id}-logBody-desc`}>
                 {t('settings.requestLogs.logBody.description', { size: BODY_CAPTURE_LIMIT_KB })}
               </div>
             </div>
             <label className="toggle">
               <input
+                aria-labelledby={`${id}-logBody`}
+                aria-describedby={`${id}-logBody-desc`}
                 type="checkbox"
                 checked={!!settings.logBodyEnabled}
                 onChange={async (e) => {

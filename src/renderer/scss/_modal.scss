@@ -6,6 +6,13 @@
   backdrop-filter: blur(5px);
 }
 
+// Modal.jsx focuses the full-window .modal overlay when a dialog opens with
+// nothing inside focused, so screen readers announce it. An outline around the
+// whole window isn't a useful focus indicator; Tab moves into the dialog next.
+.modal:focus {
+  outline: none;
+}
+
 /* Optional: Reduce opacity of the default black backdrop to allow blur to show */
 .modal-backdrop {
   background-color: color-mix(in srgb, var(--bs-modal-bg) 100%, transparent);

@@ -8,12 +8,12 @@ Saeng works on macOS, Windows, and Linux.
 
 Saeng means "light," "radiance," or "glow" in Thai.
 
-![Saeng Mappings](./assets/screenshots/screenshot-dark-mappings.png "Saeng Mappings")
+![Saeng's Mappings view in the dark theme: local domains grouped by base domain, each with a health status icon, protocol badge and on/off switch](./assets/screenshots/screenshot-dark-mappings.png "Mappings (dark theme)")
 
-| | Dashboard | Mappings | Add Mapping | Mocks | Add Mock | Logs | Settings |
+| Theme | Dashboard | Mappings | Add Mapping | Mocks | Add Mock | Logs | Settings |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Dark | [![Saeng Dashboard](./assets/screenshots/screenshot-dark-dashboard.png "Saeng Dashboard")](./assets/screenshots/screenshot-dark-dashboard.png) | [![Saeng Mappings](./assets/screenshots/screenshot-dark-mappings.png "Saeng Mappings")](./assets/screenshots/screenshot-dark-mappings.png) | [![Saeng Add Mapping](./assets/screenshots/screenshot-dark-mapping-add.png "Saeng Add Mapping")](./assets/screenshots/screenshot-dark-mapping-add.png) | [![Saeng Mocks](./assets/screenshots/screenshot-dark-mocks.png "Saeng Mocks")](./assets/screenshots/screenshot-dark-mocks.png) | [![Saeng Add Mock](./assets/screenshots/screenshot-dark-mock-add.png "Saeng Add Mock")](./assets/screenshots/screenshot-dark-mock-add.png) | [![Saeng Log](./assets/screenshots/screenshot-dark-log.png "Saeng Log")](./assets/screenshots/screenshot-dark-log.png) | [![Saeng Settings](./assets/screenshots/screenshot-dark-settings.png "Saeng Settings")](./assets/screenshots/screenshot-dark-settings.png) |
-| Light | [![Saeng Dashboard](./assets/screenshots/screenshot-light-dashboard.png "Saeng Dashboard")](./assets/screenshots/screenshot-light-dashboard.png) | [![Saeng Mappings](./assets/screenshots/screenshot-light-mappings.png "Saeng Mappings")](./assets/screenshots/screenshot-light-mappings.png) | [![Saeng Add Mapping](./assets/screenshots/screenshot-light-mapping-add.png "Saeng Add Mapping")](./assets/screenshots/screenshot-light-mapping-add.png) | [![Saeng Mocks](./assets/screenshots/screenshot-light-mocks.png "Saeng Mocks")](./assets/screenshots/screenshot-light-mocks.png) | [![Saeng Add Mock](./assets/screenshots/screenshot-light-mock-add.png "Saeng Add Mock")](./assets/screenshots/screenshot-light-mock-add.png) | [![Saeng Log](./assets/screenshots/screenshot-light-log.png "Saeng Log")](./assets/screenshots/screenshot-light-log.png) | [![Saeng Settings](./assets/screenshots/screenshot-light-settings.png "Saeng Settings")](./assets/screenshots/screenshot-light-settings.png) |
+| Dark | [![Dashboard, dark theme: request stats, charts and per-domain counts](./assets/screenshots/screenshot-dark-dashboard.png "Dashboard (dark theme)")](./assets/screenshots/screenshot-dark-dashboard.png) | [![Mappings, dark theme: domain mappings with health status icons and on/off switches](./assets/screenshots/screenshot-dark-mappings.png "Mappings (dark theme)")](./assets/screenshots/screenshot-dark-mappings.png) | [![Add Mapping, dark theme: the form for adding a domain mapping](./assets/screenshots/screenshot-dark-mapping-add.png "Add Mapping (dark theme)")](./assets/screenshots/screenshot-dark-mapping-add.png) | [![Mocks, dark theme: mock rules grouped by domain](./assets/screenshots/screenshot-dark-mocks.png "Mocks (dark theme)")](./assets/screenshots/screenshot-dark-mocks.png) | [![Add Mock, dark theme: the form for adding a mock response](./assets/screenshots/screenshot-dark-mock-add.png "Add Mock (dark theme)")](./assets/screenshots/screenshot-dark-mock-add.png) | [![Logs, dark theme: the live request log with type filters](./assets/screenshots/screenshot-dark-log.png "Logs (dark theme)")](./assets/screenshots/screenshot-dark-log.png) | [![Settings, dark theme: proxy, certificate, logging and preference settings](./assets/screenshots/screenshot-dark-settings.png "Settings (dark theme)")](./assets/screenshots/screenshot-dark-settings.png) |
+| Light | [![Dashboard, light theme: request stats, charts and per-domain counts](./assets/screenshots/screenshot-light-dashboard.png "Dashboard (light theme)")](./assets/screenshots/screenshot-light-dashboard.png) | [![Mappings, light theme: domain mappings with health status icons and on/off switches](./assets/screenshots/screenshot-light-mappings.png "Mappings (light theme)")](./assets/screenshots/screenshot-light-mappings.png) | [![Add Mapping, light theme: the form for adding a domain mapping](./assets/screenshots/screenshot-light-mapping-add.png "Add Mapping (light theme)")](./assets/screenshots/screenshot-light-mapping-add.png) | [![Mocks, light theme: mock rules grouped by domain](./assets/screenshots/screenshot-light-mocks.png "Mocks (light theme)")](./assets/screenshots/screenshot-light-mocks.png) | [![Add Mock, light theme: the form for adding a mock response](./assets/screenshots/screenshot-light-mock-add.png "Add Mock (light theme)")](./assets/screenshots/screenshot-light-mock-add.png) | [![Logs, light theme: the live request log with type filters](./assets/screenshots/screenshot-light-log.png "Logs (light theme)")](./assets/screenshots/screenshot-light-log.png) | [![Settings, light theme: proxy, certificate, logging and preference settings](./assets/screenshots/screenshot-light-settings.png "Settings (light theme)")](./assets/screenshots/screenshot-light-settings.png) |
 
 ## How it works
 
@@ -41,7 +41,7 @@ xattr -cr /Applications/Saeng.app
 ## Features
 
 * Optional dashboard view with stat cards, time-series charts (requests/min, error rate, latency), and per-domain breakdowns of mappings and mocks
-* Map any local domain (with or without subdomain) to a local port
+* Map a local domain ending in `.local`, `.test`, `.localhost`, `.self`, `.co.local`, or `.co.test` (with or without a subdomain, or a `*` wildcard subdomain) to a local port
 * Mappings are grouped by base domain, with a toggle to enable/disable a whole group at once
 * Enable/disable individual mappings without removing them
 * Per-mapping custom request/response headers, for injecting CORS headers or auth tokens during local dev
@@ -76,7 +76,7 @@ The **Log** view shows a live list of requests proxied through Saeng. Use the fi
 
 ### Health checks
 
-Enable **Backend health checks** in Settings to have Saeng periodically ping each enabled mapping's `host:port` while the proxy is running. A status dot next to each domain in the mappings table shows whether the backend is reachable, with a tooltip showing the latency or error. The check interval and timeout are configurable in Settings.
+Enable **Backend health checks** in Settings to have Saeng periodically ping each enabled mapping's `host:port` while the proxy is running. A status icon next to each domain in the mappings table shows whether the backend is reachable (a check mark when it's up, a cross when it's down, a dash while the first check is pending); hover over it or focus it with the keyboard to see the latency or error. The check interval and timeout are configurable in Settings.
 
 ### Mocks
 
@@ -108,6 +108,12 @@ Full documentation lives in [`docs/`](./docs/README.md), and the same docs are b
 ## Development
 
 See [DEVELOPMENT.md](./DEVELOPMENT.md)
+
+## Contributing
+
+* [Contributing guide](./CONTRIBUTING.md)
+* [Security policy](./SECURITY.md) — how to report a vulnerability privately
+* [Accessibility](./ACCESSIBILITY.md) — our accessibility goals, known limitations, and how to report a barrier
 
 ## License
 

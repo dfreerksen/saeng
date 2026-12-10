@@ -69,11 +69,25 @@ export default function App() {
     return str;
   }, [i18nStrings]);
 
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  }, []);
+
   const showToast = useCallback((message, type = 'info', duration = 3500) => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => setToasts((prev) => prev.filter((toast) => toast.id !== id)), duration);
-  }, []);
+    // Errors stay until dismissed: they often say what went wrong or what to do
+    // next, and a few seconds isn't long enough for everyone to read them (slow
+    // readers, screen magnifier users). Confirmations still fade on their own.
+    if (type !== 'error') setTimeout(() => dismissToast(id), duration);
+  }, [dismissToast]);
+
+  // The window title names the current view ("Mappings – Saeng"), so screen
+  // readers and window switchers say where you are. Electron mirrors
+  // document.title into the window title.
+  useEffect(() => {
+    document.title = `${t(`nav.${currentView}`)} – ${t('application.name')}`;
+  }, [currentView, t]);
 
   useEffect(() => {
     document.body.classList.add(getOS());
@@ -381,7 +395,7 @@ export default function App() {
           showToast={showToast}
         />
 
-        <Toast toasts={toasts} />
+        <Toast toasts={toasts} onDismiss={dismissToast} />
       </div>
     </I18nContext>
   );

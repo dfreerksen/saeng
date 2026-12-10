@@ -38,9 +38,23 @@ function computeTimeSeries(entries) {
 
   return {
     labels,
+    counts: bucketData.map((b) => b.count),
     requestsPerMin: bucketData.map((b) => b.count),
     errorRate: bucketData.map((b) => (b.count > 0 ? Math.round((b.errors / b.count) * 100) : 0)),
     avgLatency: bucketData.map((b) => (b.count > 0 ? Math.round(b.totalLatency / b.count) : 0)),
+  };
+}
+
+// Chart.js draws to a <canvas>, which screen readers can't read, so each chart
+// gets a one-line text summary as its accessible name. Error rate and latency
+// are averaged only over minutes that had requests (an idle minute isn't 0 ms).
+export function summarizeSeries(values, counts, { activeMinutesOnly = false } = {}) {
+  const used = activeMinutesOnly ? values.filter((_, i) => counts[i] > 0) : values;
+  const average = used.length > 0 ? used.reduce((sum, v) => sum + v, 0) / used.length : 0;
+  return {
+    latest: values[values.length - 1] ?? 0,
+    peak: values.length > 0 ? Math.max(...values) : 0,
+    average: Math.round(average * 10) / 10,
   };
 }
 
@@ -126,6 +140,12 @@ export default memo(function DashboardView({ entries, mappings, mocks, healthSta
 
   const chartOptions = useMemo(() => buildChartOptions(textColor, gridColor), [textColor, gridColor]);
 
+  const chartLabel = (titleKey, values, opts) => t('dashboard.charts.summary', {
+    title: t(titleKey),
+    minutes: BUCKET_MINUTES,
+    ...summarizeSeries(values, timeSeries.counts, opts),
+  });
+
   const requestsChartData = {
     labels: timeSeries.labels,
     datasets: [{
@@ -161,11 +181,11 @@ export default memo(function DashboardView({ entries, mappings, mocks, healthSta
       <header className="container-fluid p-0 mb-3">
         <div className="d-flex justify-content-between align-items-center">
           <div>
-            <h4 className="m-0">
-              <i className="bi bi-speedometer2 me-2" />
+            <h1 className="h4 m-0">
+              <i className="bi bi-speedometer2 me-2" aria-hidden="true" />
               {t('dashboard.title')}
-            </h4>
-            <h6 className="subtitle">{t('dashboard.subtitle')}</h6>
+            </h1>
+            <p className="subtitle h6">{t('dashboard.subtitle')}</p>
           </div>
         </div>
       </header>
@@ -226,32 +246,44 @@ export default memo(function DashboardView({ entries, mappings, mocks, healthSta
       {loggingEnabled && (
         <div className="dashboard-charts">
           <div className="dashboard-chart-card">
-            <div className="dashboard-chart-title">{t('dashboard.charts.requestsPerMin')}</div>
+            <div className="dashboard-chart-title" role="heading" aria-level="2">{t('dashboard.charts.requestsPerMin')}</div>
             <div className="dashboard-chart-body">
               {totalRequests === 0 ? (
                 <div className="dashboard-chart-empty">{t('dashboard.charts.empty')}</div>
               ) : (
-                <Line data={requestsChartData} options={chartOptions} />
+                <Line
+                  data={requestsChartData}
+                  options={chartOptions}
+                  aria-label={chartLabel('dashboard.charts.requestsPerMin', timeSeries.requestsPerMin)}
+                />
               )}
             </div>
           </div>
           <div className="dashboard-chart-card">
-            <div className="dashboard-chart-title">{t('dashboard.charts.errorRate')}</div>
+            <div className="dashboard-chart-title" role="heading" aria-level="2">{t('dashboard.charts.errorRate')}</div>
             <div className="dashboard-chart-body">
               {totalRequests === 0 ? (
                 <div className="dashboard-chart-empty">{t('dashboard.charts.empty')}</div>
               ) : (
-                <Line data={errorChartData} options={chartOptions} />
+                <Line
+                  data={errorChartData}
+                  options={chartOptions}
+                  aria-label={chartLabel('dashboard.charts.errorRate', timeSeries.errorRate, { activeMinutesOnly: true })}
+                />
               )}
             </div>
           </div>
           <div className="dashboard-chart-card">
-            <div className="dashboard-chart-title">{t('dashboard.charts.latency')}</div>
+            <div className="dashboard-chart-title" role="heading" aria-level="2">{t('dashboard.charts.latency')}</div>
             <div className="dashboard-chart-body">
               {totalRequests === 0 ? (
                 <div className="dashboard-chart-empty">{t('dashboard.charts.empty')}</div>
               ) : (
-                <Line data={latencyChartData} options={chartOptions} />
+                <Line
+                  data={latencyChartData}
+                  options={chartOptions}
+                  aria-label={chartLabel('dashboard.charts.latency', timeSeries.avgLatency, { activeMinutesOnly: true })}
+                />
               )}
             </div>
           </div>
@@ -260,7 +292,7 @@ export default memo(function DashboardView({ entries, mappings, mocks, healthSta
 
       <div className="dashboard-groups">
         <div className="dashboard-group-card">
-          <div className="dashboard-group-title">{t('dashboard.groups.mappings')}</div>
+          <div className="dashboard-group-title" role="heading" aria-level="2">{t('dashboard.groups.mappings')}</div>
           {mappingGroups.length === 0 ? (
             <div className="dashboard-group-empty">{t('dashboard.groups.empty')}</div>
           ) : (
@@ -273,7 +305,7 @@ export default memo(function DashboardView({ entries, mappings, mocks, healthSta
           )}
         </div>
         <div className="dashboard-group-card">
-          <div className="dashboard-group-title">{t('dashboard.groups.mocks')}</div>
+          <div className="dashboard-group-title" role="heading" aria-level="2">{t('dashboard.groups.mocks')}</div>
           {mockGroups.length === 0 ? (
             <div className="dashboard-group-empty">{t('dashboard.groups.empty')}</div>
           ) : (

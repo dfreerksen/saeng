@@ -106,3 +106,17 @@ describe('Titlebar', () => {
     expect(window.electronAPI.app.openExternal).toHaveBeenCalledWith(updateInfo.url);
   });
 });
+
+describe('Titlebar — accessibility', () => {
+  it('is the banner landmark', () => {
+    render(<Titlebar proxyRunning={false} />);
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+  });
+
+  it('names the proxy button with its state and what pressing it does', () => {
+    const { rerender } = render(<Titlebar proxyRunning={false} />);
+    expect(screen.getByRole('button', { name: 'proxy.status.stopped proxy.action.start' })).toBeInTheDocument();
+    rerender(<Titlebar proxyRunning />);
+    expect(screen.getByRole('button', { name: 'proxy.status.running proxy.action.stop' })).toBeInTheDocument();
+  });
+});

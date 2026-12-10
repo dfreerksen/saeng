@@ -21,13 +21,15 @@ export default function MockRegexHelpPane({ showToast }) {
 
   return (
     <div className="mock-modal-help-pane">
-      <h6 className="mb-2">{t('mocks.modals.manage.help.title')}</h6>
+      <h2 className="h6 mb-2">{t('mocks.modals.manage.help.title')}</h2>
       <p className="form-hint">{t('mocks.modals.manage.help.intro')}</p>
       <table className="table table-borderless table-striped">
         <thead>
           <tr>
             <th scope="col">{t('mocks.modals.manage.help.table.pattern')}</th>
-            <th scope="col" />
+            <th scope="col">
+              <span className="visually-hidden">{t('mocks.modals.manage.help.copy')}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
