@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Titlebar from './layout/Titlebar.jsx';
 import Sidebar from './layout/Sidebar.jsx';
+import { useZoomFactor } from '../js/useZoomFactor.js';
 import LoadingScreen from './layout/LoadingScreen.jsx';
 import DashboardView from './DashboardView.jsx';
 import MappingsView from './MappingsView.jsx';
@@ -13,6 +14,12 @@ import Toast from './utilities/Toast.jsx';
 import { getOS } from '../js/os.js';
 import { I18nContext } from '../js/i18nContext.js';
 import { Tooltip as BsTooltip } from 'bootstrap';
+
+// Zoom factor (1.5 = 150%) at and above which the sidebar is always icons-only.
+// Each View → Zoom In step raises Electron's zoom level by 0.5 (factor 1.2^level),
+// so this lands between the 4th step (~144%) and the 5th (~158%): the 5th
+// Zoom In collapses the sidebar.
+const SIDEBAR_AUTO_COLLAPSE_ZOOM = 1.5;
 
 const MOCK_DRAFT_HEADERS = new Set(['content-type', 'content-length']);
 
@@ -233,6 +240,11 @@ export default function App() {
     }
   }, [showToast, t]);
 
+  // At 150% zoom and above the full sidebar takes too much room, so it shows
+  // icons only, whatever the saved sidebarCollapsed setting says.
+  const zoomFactor = useZoomFactor();
+  const sidebarForceCollapsed = zoomFactor >= SIDEBAR_AUTO_COLLAPSE_ZOOM;
+
   const updateSettings = useCallback(async (patch) => {
     await window.electronAPI.settings.set(patch);
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -248,6 +260,10 @@ export default function App() {
       setCurrentView((view) => (view === 'log' ? 'mappings' : view));
     }
   }, []);
+
+  const toggleSidebar = useCallback(() => {
+    updateSettings({ sidebarCollapsed: !settings.sidebarCollapsed });
+  }, [updateSettings, settings.sidebarCollapsed]);
 
   const handleLocaleChange = useCallback(async (locale) => {
     const localeInfo = locales.find((l) => l.code === locale);
@@ -314,6 +330,9 @@ export default function App() {
             dashboardEnabled={!!settings.dashboardEnabled}
             loggingEnabled={!!settings.loggingEnabled}
             onAbout={handleOpenAboutModal}
+            collapsed={!!settings.sidebarCollapsed}
+            forceCollapsed={sidebarForceCollapsed}
+            onToggleCollapsed={toggleSidebar}
           />
           <main className="content">
             {currentView === 'dashboard' && (

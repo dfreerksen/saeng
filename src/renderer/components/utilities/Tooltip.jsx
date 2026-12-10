@@ -5,13 +5,13 @@ import { Tooltip as BsTooltip } from 'bootstrap';
 // elements the caller made focusable or gave a role (e.g. role="img" icons).
 const NAMEABLE = 'button, a[href], [role], [tabindex]';
 
-export default function Tooltip({ title, children }) {
+export default function Tooltip({ title, placement, children }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !title) return;
-    const tip = new BsTooltip(el, { title, trigger: 'hover focus' });
+    const tip = new BsTooltip(el, { title, trigger: 'hover focus', ...(placement && { placement }) });
     // Bootstrap only copies a tooltip into aria-label when it comes from a
     // title attribute; we pass it as an option, so do the same here. Without
     // this, icon-only buttons have no accessible name and screen readers just
@@ -68,7 +68,7 @@ export default function Tooltip({ title, children }) {
       tip.dispose();
       if (autoLabel) el.removeAttribute('aria-label');
     };
-  }, [title]);
+  }, [title, placement]);
 
   // cloneElement is deliberate here: the Bootstrap tooltip must attach to the
   // caller's own element. A wrapper node would break tooltip positioning

@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   platform: process.platform,
@@ -58,6 +58,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   app: {
     getInfo: () => ipcRenderer.invoke('app:get-info'),
     openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
+    // The page zoom (1 = 100%), read straight from the renderer's own frame —
+    // no IPC. Zooming changes the page's CSS width, so callers re-read it on
+    // the window's resize event.
+    getZoomFactor: () => webFrame.getZoomFactor(),
   },
   update: {
     getStatus: () => ipcRenderer.invoke('update:get-status'),

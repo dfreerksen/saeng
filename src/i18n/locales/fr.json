@@ -11,6 +11,8 @@
   "nav.settings": "Paramètres",
   "nav.help": "Aide",
   "nav.about": "À propos",
+  "sidebar.collapse": "Réduire la barre latérale",
+  "sidebar.expand": "Développer la barre latérale",
   "dashboard.title": "Tableau de bord",
   "dashboard.subtitle": "Aperçu de l'activité du proxy et de l'état du système",
   "dashboard.stats.totalRequests": "Total des requêtes",

@@ -11,6 +11,7 @@ This document explains what we're aiming for, what contributors are asked to che
 - **Screen reader support** — the app uses semantic HTML, a logical heading structure, and labelled controls so it can be used with VoiceOver, NVDA, JAWS, Narrator, and Orca.
 - **Not relying on color** — status such as backend health, errors, and enabled/disabled state should be available as text, not only as a color.
 - **Readable content** — the docs (on GitHub and in the in-app **Help** view) use plain language, descriptive link text, sufficient color contrast in both light and dark themes, real lists and headings, and meaningful alternative text.
+- **Zoom** — the app can be zoomed with Cmd/Ctrl and + or −. At 150% zoom and above, the sidebar collapses to icons (their names are still read by screen readers and shown as tooltips) so the main content keeps its space.
 - **Languages** — the app is translated into 21 languages. It sets the interface language on the page so assistive technology pronounces it correctly, and switches to a right-to-left layout for Arabic. The Help docs are English-only and are marked as English so they are still read correctly when the app is in another language.
 
 ## Contributor expectations

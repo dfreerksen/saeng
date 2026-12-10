@@ -11,6 +11,8 @@
   "nav.settings": "Ayarlar",
   "nav.help": "Yardım",
   "nav.about": "Hakkında",
+  "sidebar.collapse": "Kenar çubuğunu daralt",
+  "sidebar.expand": "Kenar çubuğunu genişlet",
   "dashboard.title": "Gösterge Paneli",
   "dashboard.subtitle": "Proxy etkinliği ve sistem durumuna genel bakış",
   "dashboard.stats.totalRequests": "Toplam İstek",

@@ -11,6 +11,8 @@
   "nav.settings": "Налаштування",
   "nav.help": "Довідка",
   "nav.about": "про",
+  "sidebar.collapse": "Згорнути бічну панель",
+  "sidebar.expand": "Розгорнути бічну панель",
   "dashboard.title": "Панель",
   "dashboard.subtitle": "Огляд активності проксі та стану системи",
   "dashboard.stats.totalRequests": "Всього запитів",

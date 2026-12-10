@@ -11,6 +11,8 @@
   "nav.settings": "Pengaturan",
   "nav.help": "Bantuan",
   "nav.about": "Tentang",
+  "sidebar.collapse": "Ciutkan bilah sisi",
+  "sidebar.expand": "Perluas bilah sisi",
   "dashboard.title": "Dasbor",
   "dashboard.subtitle": "Ringkasan aktivitas proxy dan kesehatan sistem",
   "dashboard.stats.totalRequests": "Total Permintaan",

@@ -4,8 +4,44 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow-y: auto;
   padding: 16px 8px;
   width: 200px;
+}
+
+// Collapsed: icons only. Set by the sidebar toggle (remembered in settings) or
+// forced at 150% zoom and above.
+.sidebar.collapsed {
+  width: 56px;
+
+  .nav-item {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  // Hidden visually but kept in the button, where it's still the accessible
+  // name (and Sidebar.jsx shows it as a tooltip instead).
+  .nav-label {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}
+
+// Pinned to the bottom of the sidebar, below the views.
+.nav-item.sidebar-toggle {
+  color: var(--saeng-text-muted);
+  margin-top: auto;
+}
+
+// The chevrons point the way the sidebar will move, so mirror them when the
+// layout is right-to-left.
+[dir="rtl"] .sidebar-toggle .bi {
+  display: inline-block;
+  transform: scaleX(-1);
 }
 
 .nav-item {

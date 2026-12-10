@@ -11,6 +11,8 @@
   "nav.settings": "设置",
   "nav.help": "帮助",
   "nav.about": "关于",
+  "sidebar.collapse": "收起侧边栏",
+  "sidebar.expand": "展开侧边栏",
   "dashboard.title": "仪表盘",
   "dashboard.subtitle": "代理活动与系统健康状况概览",
   "dashboard.stats.totalRequests": "请求总数",

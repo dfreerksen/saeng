@@ -964,6 +964,21 @@ describe('AppStore.getSettings() / setSettings()', () => {
     expect(store.setSettings({ dashboardEnabled: true }).dashboardEnabled).toBe(true);
     expect(store.getSettings().dashboardEnabled).toBe(true);
   });
+
+  it('getSettings() defaults sidebarCollapsed to false', () => {
+    expect(store.getSettings().sidebarCollapsed).toBe(false);
+  });
+
+  it('setSettings() stores and remembers sidebarCollapsed', () => {
+    expect(store.setSettings({ sidebarCollapsed: true }).sidebarCollapsed).toBe(true);
+    expect(store.getSettings().sidebarCollapsed).toBe(true);
+    expect(store.setSettings({ sidebarCollapsed: false }).sidebarCollapsed).toBe(false);
+  });
+
+  it('setSettings() coerces a non-boolean sidebarCollapsed instead of throwing', () => {
+    expect(store.setSettings({ sidebarCollapsed: 'yes' }).sidebarCollapsed).toBe(false);
+    expect(store.setSettings({ sidebarCollapsed: 1 }).sidebarCollapsed).toBe(false);
+  });
 });
 
 describe('AppStore.getWindowBounds() / setWindowBounds()', () => {

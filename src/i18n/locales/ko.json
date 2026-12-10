@@ -11,6 +11,8 @@
   "nav.settings": "설정",
   "nav.help": "도움말",
   "nav.about": "에 대한",
+  "sidebar.collapse": "사이드바 접기",
+  "sidebar.expand": "사이드바 펼치기",
   "dashboard.title": "대시보드",
   "dashboard.subtitle": "프록시 활동 및 시스템 상태 개요",
   "dashboard.stats.totalRequests": "총 요청 수",

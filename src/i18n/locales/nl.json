@@ -11,6 +11,8 @@
   "nav.settings": "Instellingen",
   "nav.help": "Hulp",
   "nav.about": "Over",
+  "sidebar.collapse": "Zijbalk inklappen",
+  "sidebar.expand": "Zijbalk uitklappen",
   "dashboard.title": "Dashboard",
   "dashboard.subtitle": "Overzicht van proxyactiviteit en systeemstatus",
   "dashboard.stats.totalRequests": "Totaal verzoeken",

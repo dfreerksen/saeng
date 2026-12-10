@@ -925,3 +925,46 @@ describe('App — window title', () => {
     expect(document.title).toBe('nav.settings – application.name');
   });
 });
+
+describe('App — sidebar collapsing', () => {
+  it('starts collapsed when the saved setting says so', async () => {
+    const { container } = await renderApp({
+      settings: { get: vi.fn().mockResolvedValue({ loggingEnabled: true, sidebarCollapsed: true }) },
+    });
+    expect(container.querySelector('.sidebar')).toHaveClass('collapsed');
+    expect(screen.getByRole('button', { name: 'sidebar.expand' })).toBeInTheDocument();
+  });
+
+  it('saves the choice when the toggle is pressed', async () => {
+    const { container } = await renderApp();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'sidebar.collapse' }));
+    });
+    expect(window.electronAPI.settings.set).toHaveBeenCalledWith({ sidebarCollapsed: true });
+    expect(container.querySelector('.sidebar')).toHaveClass('collapsed');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'sidebar.expand' }));
+    });
+    expect(window.electronAPI.settings.set).toHaveBeenLastCalledWith({ sidebarCollapsed: false });
+    expect(container.querySelector('.sidebar')).not.toHaveClass('collapsed');
+  });
+
+  it('collapses and hides the toggle from the 5th Zoom In step (150%+), and restores the saved choice below it', async () => {
+    let zoom = 1;
+    const { container } = await renderApp({ app: { getZoomFactor: () => zoom } });
+    expect(container.querySelector('.sidebar')).not.toHaveClass('collapsed');
+
+    zoom = 1.2 ** 2.5; // 5th Zoom In step, ~158%
+    await act(async () => { window.dispatchEvent(new Event('resize')); });
+    expect(container.querySelector('.sidebar')).toHaveClass('collapsed');
+    expect(screen.queryByRole('button', { name: /sidebar\./ })).not.toBeInTheDocument();
+    // Zoom alone never changes the saved setting.
+    expect(window.electronAPI.settings.set).not.toHaveBeenCalledWith(expect.objectContaining({ sidebarCollapsed: expect.anything() }));
+
+    zoom = 1.2 ** 2; // 4th Zoom In step, 144%
+    await act(async () => { window.dispatchEvent(new Event('resize')); });
+    expect(container.querySelector('.sidebar')).not.toHaveClass('collapsed');
+    expect(screen.getByRole('button', { name: 'sidebar.collapse' })).toBeInTheDocument();
+  });
+});
+

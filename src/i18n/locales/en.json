@@ -13,6 +13,8 @@
   "nav.settings": "Settings",
   "nav.help": "Help",
   "nav.about": "About",
+  "sidebar.collapse": "Collapse sidebar",
+  "sidebar.expand": "Expand sidebar",
 
   "dashboard.title": "Dashboard",
   "dashboard.subtitle": "Overview of proxy activity and system health",

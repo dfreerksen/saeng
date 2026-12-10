@@ -11,6 +11,8 @@
   "nav.settings": "Настройки",
   "nav.help": "Помощ",
   "nav.about": "За",
+  "sidebar.collapse": "Свиване на страничната лента",
+  "sidebar.expand": "Разгъване на страничната лента",
   "dashboard.title": "Табло",
   "dashboard.subtitle": "Преглед на прокси активността и състоянието на системата",
   "dashboard.stats.totalRequests": "Общо заявки",

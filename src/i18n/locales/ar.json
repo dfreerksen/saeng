@@ -11,6 +11,8 @@
   "nav.settings": "الإعدادات",
   "nav.help": "مساعدة",
   "nav.about": "عن",
+  "sidebar.collapse": "طي الشريط الجانبي",
+  "sidebar.expand": "توسيع الشريط الجانبي",
   "dashboard.title": "لوحة المعلومات",
   "dashboard.subtitle": "نظرة عامة على نشاط البروكسي وصحة النظام",
   "dashboard.stats.totalRequests": "إجمالي الطلبات",

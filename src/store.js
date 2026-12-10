@@ -74,6 +74,7 @@ export const DEFAULT_SETTINGS = {
   locale: 'en',
   iconMode: 'both',
   dashboardEnabled: false,
+  sidebarCollapsed: false,
   logMaxEntries: DEFAULT_LOG_MAX_ENTRIES,
   loggingEnabled: true,
   logHeadersEnabled: false,
@@ -150,6 +151,7 @@ const schema = {
       locale: { type: 'string' },
       iconMode: { enum: ICON_MODES },
       dashboardEnabled: { type: 'boolean' },
+      sidebarCollapsed: { type: 'boolean' },
       logMaxEntries: { type: 'number', minimum: MIN_LOG_MAX_ENTRIES, maximum: MAX_LOG_MAX_ENTRIES },
       loggingEnabled: { type: 'boolean' },
       logHeadersEnabled: { type: 'boolean' },
@@ -520,6 +522,11 @@ class AppStore {
     }
     if ('colorMode' in patch && !COLOR_MODES.includes(patch.colorMode)) {
       updated.colorMode = 'auto';
+    }
+    if ('sidebarCollapsed' in patch) {
+      // Coerce rather than let a non-boolean reach the schema check, which
+      // would throw inside the settings:set IPC handler.
+      updated.sidebarCollapsed = patch.sidebarCollapsed === true;
     }
     this.store.set('settings', updated);
     return updated;

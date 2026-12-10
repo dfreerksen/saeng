@@ -11,6 +11,8 @@
   "nav.settings": "Inställningar",
   "nav.help": "Hjälp",
   "nav.about": "Om",
+  "sidebar.collapse": "Fäll ihop sidofältet",
+  "sidebar.expand": "Fäll ut sidofältet",
   "dashboard.title": "Instrumentpanel",
   "dashboard.subtitle": "Översikt av proxyaktivitet och systemhälsa",
   "dashboard.stats.totalRequests": "Totalt antal förfrågningar",

@@ -1,67 +1,79 @@
 import { memo } from 'react';
+import Tooltip from '../utilities/Tooltip.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
-export default memo(function Sidebar({ currentView, setCurrentView, dashboardEnabled, loggingEnabled, onAbout }) {
-  const t = useI18nT();
+// One sidebar button. When the sidebar is collapsed the label is hidden
+// visually but stays in the button, so it's still the button's accessible
+// name, and it's shown as a tooltip beside the icon instead.
+function SidebarButton({ icon, label, collapsed, active, onClick, className = 'nav-item' }) {
   return (
-    <nav className="sidebar">
-      {/* aria-current tells screen readers which view is showing (the active class only shows it visually). */}
-      {dashboardEnabled && (
-        <button
-          className={`nav-item${currentView === 'dashboard' ? ' active' : ''}`}
-          aria-current={currentView === 'dashboard' ? 'page' : undefined}
-          onClick={() => setCurrentView('dashboard')}
-        >
-          <i className="bi bi-speedometer2" aria-hidden="true" />
-          <span>{t('nav.dashboard')}</span>
-        </button>
+    <Tooltip title={collapsed ? label : null} placement="right">
+      <button
+        type="button"
+        className={`${className}${active ? ' active' : ''}`}
+        // aria-current tells screen readers which view is showing (the active
+        // class only shows it visually).
+        aria-current={active ? 'page' : undefined}
+        onClick={onClick}
+      >
+        <i className={`bi ${icon}`} aria-hidden="true" />
+        <span className="nav-label">{label}</span>
+      </button>
+    </Tooltip>
+  );
+}
+
+export default memo(function Sidebar({
+  currentView,
+  setCurrentView,
+  dashboardEnabled,
+  loggingEnabled,
+  onAbout,
+  collapsed = false,
+  forceCollapsed = false,
+  onToggleCollapsed,
+}) {
+  const t = useI18nT();
+  // At 150% zoom and above the sidebar is always icons-only, and the toggle is
+  // hidden; the user's own collapsed/expanded choice is kept for when the
+  // zoom comes back down.
+  const isCollapsed = forceCollapsed || collapsed;
+
+  const views = [
+    dashboardEnabled && { view: 'dashboard', icon: 'bi-speedometer2' },
+    { view: 'mappings', icon: 'bi-arrow-left-right' },
+    { view: 'mocks', icon: 'bi-magic' },
+    loggingEnabled && { view: 'log', icon: 'bi-list-columns-reverse' },
+    { view: 'settings', icon: 'bi-gear-wide-connected' },
+    { view: 'help', icon: 'bi-question-circle' },
+  ].filter(Boolean);
+
+  return (
+    <div className={`sidebar${isCollapsed ? ' collapsed' : ''}`}>
+      <nav className="sidebar-nav">
+        {views.map(({ view, icon }) => (
+          <SidebarButton
+            key={view}
+            icon={icon}
+            label={t(`nav.${view}`)}
+            collapsed={isCollapsed}
+            active={currentView === view}
+            onClick={() => setCurrentView(view)}
+          />
+        ))}
+        <SidebarButton icon="bi-info-circle" label={t('nav.about')} collapsed={isCollapsed} onClick={onAbout} />
+      </nav>
+      {!forceCollapsed && onToggleCollapsed && (
+        // The label says what pressing it does, so no aria-expanded: the icons
+        // stay visible either way, so nothing is actually hidden or shown.
+        <SidebarButton
+          className="nav-item sidebar-toggle"
+          icon={collapsed ? 'bi-chevron-double-right' : 'bi-chevron-double-left'}
+          label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+          collapsed={isCollapsed}
+          onClick={onToggleCollapsed}
+        />
       )}
-      <button
-        className={`nav-item${currentView === 'mappings' ? ' active' : ''}`}
-        aria-current={currentView === 'mappings' ? 'page' : undefined}
-        onClick={() => setCurrentView('mappings')}
-      >
-        <i className="bi bi-arrow-left-right" aria-hidden="true" />
-        <span>{t('nav.mappings')}</span>
-      </button>
-      <button
-        className={`nav-item${currentView === 'mocks' ? ' active' : ''}`}
-        aria-current={currentView === 'mocks' ? 'page' : undefined}
-        onClick={() => setCurrentView('mocks')}
-      >
-        <i className="bi bi-magic" aria-hidden="true" />
-        <span>{t('nav.mocks')}</span>
-      </button>
-      {loggingEnabled && (
-        <button
-          className={`nav-item${currentView === 'log' ? ' active' : ''}`}
-          aria-current={currentView === 'log' ? 'page' : undefined}
-          onClick={() => setCurrentView('log')}
-        >
-          <i className="bi bi-list-columns-reverse" aria-hidden="true" />
-          <span>{t('nav.log')}</span>
-        </button>
-      )}
-      <button
-        className={`nav-item${currentView === 'settings' ? ' active' : ''}`}
-        aria-current={currentView === 'settings' ? 'page' : undefined}
-        onClick={() => setCurrentView('settings')}
-      >
-        <i className="bi bi-gear-wide-connected" aria-hidden="true" />
-        <span>{t('nav.settings')}</span>
-      </button>
-      <button
-        className={`nav-item${currentView === 'help' ? ' active' : ''}`}
-        aria-current={currentView === 'help' ? 'page' : undefined}
-        onClick={() => setCurrentView('help')}
-      >
-        <i className="bi bi-question-circle" aria-hidden="true" />
-        <span>{t('nav.help')}</span>
-      </button>
-      <button className="nav-item" onClick={onAbout}>
-        <i className="bi bi-info-circle" aria-hidden="true" />
-        <span>{t('nav.about')}</span>
-      </button>
-    </nav>
+    </div>
   );
 });

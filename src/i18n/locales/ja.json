@@ -11,6 +11,8 @@
   "nav.settings": "設定",
   "nav.help": "ヘルプ",
   "nav.about": "について",
+  "sidebar.collapse": "サイドバーを折りたたむ",
+  "sidebar.expand": "サイドバーを展開する",
   "dashboard.title": "ダッシュボード",
   "dashboard.subtitle": "プロキシの活動とシステムの状態の概要",
   "dashboard.stats.totalRequests": "リクエスト合計",

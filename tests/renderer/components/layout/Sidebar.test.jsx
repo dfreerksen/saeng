@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+vi.mock('bootstrap', () => ({
+  Tooltip: vi.fn(function BsTooltipMock() {
+    this.hide = vi.fn();
+    this.dispose = vi.fn();
+  }),
+}));
+
+import { Tooltip as BsTooltip } from 'bootstrap';
 import Sidebar from '../../../../src/renderer/components/layout/Sidebar.jsx';
 
 const t = (key) => key;
@@ -172,3 +180,52 @@ describe('Sidebar — current view', () => {
     expect(screen.getByRole('navigation')).toBeInTheDocument();
   });
 });
+
+describe('Sidebar — collapsing', () => {
+  it('is expanded by default, with a toggle to collapse it', () => {
+    const { container } = renderSidebar({ onToggleCollapsed: vi.fn() });
+    expect(container.querySelector('.sidebar')).not.toHaveClass('collapsed');
+    expect(screen.getByRole('button', { name: 'sidebar.collapse' })).toBeInTheDocument();
+  });
+
+  it('collapses to icons when collapsed, keeping every label as the button name', () => {
+    const { container } = renderSidebar({ collapsed: true, onToggleCollapsed: vi.fn() });
+    expect(container.querySelector('.sidebar')).toHaveClass('collapsed');
+    for (const name of ['nav.mappings', 'nav.mocks', 'nav.log', 'nav.settings', 'nav.help', 'nav.about']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'sidebar.expand' })).toBeInTheDocument();
+  });
+
+  it('shows each label as a tooltip beside its icon only while collapsed', () => {
+    vi.mocked(BsTooltip).mockClear();
+    const { rerender } = renderSidebar({ collapsed: false, onToggleCollapsed: vi.fn() });
+    expect(BsTooltip).not.toHaveBeenCalled();
+    rerender(<Sidebar currentView="mappings" setCurrentView={vi.fn()} loggingEnabled onAbout={vi.fn()} collapsed onToggleCollapsed={vi.fn()} />);
+    expect(BsTooltip).toHaveBeenCalledWith(
+      expect.any(Element),
+      expect.objectContaining({ title: 'nav.mappings', placement: 'right' })
+    );
+  });
+
+  it('calls onToggleCollapsed when the toggle is pressed', () => {
+    const onToggleCollapsed = vi.fn();
+    renderSidebar({ onToggleCollapsed });
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.collapse' }));
+    expect(onToggleCollapsed).toHaveBeenCalledOnce();
+  });
+
+  it('when forced (150% zoom or more) is collapsed and hides the toggle, whatever the saved choice', () => {
+    const { container } = renderSidebar({ collapsed: false, forceCollapsed: true, onToggleCollapsed: vi.fn() });
+    expect(container.querySelector('.sidebar')).toHaveClass('collapsed');
+    expect(screen.queryByRole('button', { name: 'sidebar.collapse' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'sidebar.expand' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the toggle out of the navigation landmark', () => {
+    renderSidebar({ onToggleCollapsed: vi.fn() });
+    const nav = screen.getByRole('navigation');
+    expect(nav).not.toContainElement(screen.getByRole('button', { name: 'sidebar.collapse' }));
+  });
+});
+

@@ -11,6 +11,8 @@
   "nav.settings": "Ustawienia",
   "nav.help": "Pomoc",
   "nav.about": "O aplikacji",
+  "sidebar.collapse": "Zwiń pasek boczny",
+  "sidebar.expand": "Rozwiń pasek boczny",
   "dashboard.title": "Panel",
   "dashboard.subtitle": "Przegląd aktywności proxy i stanu systemu",
   "dashboard.stats.totalRequests": "Łączna liczba żądań",

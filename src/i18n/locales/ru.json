@@ -11,6 +11,8 @@
   "nav.settings": "Настройки",
   "nav.help": "Справка",
   "nav.about": "О",
+  "sidebar.collapse": "Свернуть боковую панель",
+  "sidebar.expand": "Развернуть боковую панель",
   "dashboard.title": "Панель",
   "dashboard.subtitle": "Обзор активности прокси и состояния системы",
   "dashboard.stats.totalRequests": "Всего запросов",

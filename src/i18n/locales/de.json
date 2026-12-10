@@ -11,6 +11,8 @@
   "nav.settings": "Einstellungen",
   "nav.help": "Hilfe",
   "nav.about": "Um",
+  "sidebar.collapse": "Seitenleiste einklappen",
+  "sidebar.expand": "Seitenleiste ausklappen",
   "dashboard.title": "Dashboard",
   "dashboard.subtitle": "Überblick über Proxy-Aktivität und Systemzustand",
   "dashboard.stats.totalRequests": "Anfragen gesamt",

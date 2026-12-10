@@ -11,6 +11,8 @@
   "nav.settings": "การตั้งค่า",
   "nav.help": "ช่วยเหลือ",
   "nav.about": "เกี่ยวกับ",
+  "sidebar.collapse": "ยุบแถบด้านข้าง",
+  "sidebar.expand": "ขยายแถบด้านข้าง",
   "dashboard.title": "แดชบอร์ด",
   "dashboard.subtitle": "ภาพรวมกิจกรรมพร็อกซีและสถานะระบบ",
   "dashboard.stats.totalRequests": "คำขอทั้งหมด",

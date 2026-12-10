@@ -31,6 +31,13 @@ const MODAL_TRIGGERS = {
   'mock-add': { parentView: 'mocks' },
 };
 
+// Views that are another view captured in a different UI state. Named
+// "<parent>-<state>" so the files sort next to the parent's screenshots.
+// Every other view is captured with the sidebar expanded.
+const VARIANTS = {
+  'dashboard-collapsed': { parentView: 'dashboard', sidebarCollapsed: true },
+};
+
 const args = process.argv.slice(2);
 function flag(name, fallback) {
   const prefix = `--${name}=`;
@@ -48,9 +55,9 @@ const themes = flag('theme', 'light,dark').split(',').map((t) => t.trim()).filte
 const outDir = path.resolve(root, flag('out-dir', 'assets/screenshots'));
 const port = Number(flag('port', '9333'));
 
-const VALID_VIEWS = [...Object.keys(NAV_ICONS), ...Object.keys(MODAL_TRIGGERS)];
+const VALID_VIEWS = [...Object.keys(NAV_ICONS), ...Object.keys(MODAL_TRIGGERS), ...Object.keys(VARIANTS)];
 for (const v of views) {
-  if (!NAV_ICONS[v] && !MODAL_TRIGGERS[v]) {
+  if (!NAV_ICONS[v] && !MODAL_TRIGGERS[v] && !VARIANTS[v]) {
     console.error(`Unknown view "${v}". Valid views: ${VALID_VIEWS.join(', ')}`);
     process.exit(1);
   }
@@ -285,13 +292,48 @@ async function injectFakeDashboardData(ws) {
       const healthHook = getHook(6);
       if (healthHook?.queue?.dispatch) healthHook.queue.dispatch(healthStatuses);
 
-      // Hook 7: settings — enable dashboard and health checks
+      // Hook 7: settings — enable dashboard and health checks. A functional
+      // update, so it builds on any pending update (e.g. setSidebarCollapsed's,
+      // dispatched just before this and not yet rendered into memoizedState).
       const settingsHook = getHook(7);
       if (settingsHook?.queue?.dispatch) {
-        const current = settingsHook.memoizedState || {};
-        settingsHook.queue.dispatch({ ...current, dashboardEnabled: true, healthCheckEnabled: true });
+        settingsHook.queue.dispatch((prev) => ({ ...prev, dashboardEnabled: true, healthCheckEnabled: true }));
       }
 
+      return 'ok';
+    })()`,
+    returnByValue: true,
+  });
+  return result?.value;
+}
+
+// Collapses or expands the sidebar for the next capture by setting
+// settings.sidebarCollapsed in App's state (hook 7, see injectFakeDashboardData).
+// In memory only: the user's saved choice in config.json is never written, so
+// it doesn't matter how their own sidebar is set.
+async function setSidebarCollapsed(ws, collapsed) {
+  const { result } = await cdpSend(ws, 'Runtime.evaluate', {
+    expression: `(() => {
+      const root = document.getElementById('root');
+      const containerKey = Object.keys(root).find(k => k.startsWith('__reactContainer'));
+      if (!containerKey) return 'no-container';
+
+      function findAppFiber(f) {
+        if (!f) return null;
+        if (typeof f.type === 'function' && f.type.name === 'App') return f;
+        return findAppFiber(f.child) || findAppFiber(f.sibling);
+      }
+
+      const appFiber = findAppFiber(root[containerKey]);
+      if (!appFiber) return 'no-app';
+
+      let hook = appFiber.memoizedState;
+      for (let i = 0; i < 7; i++) {
+        if (!hook) return 'hook-' + i;
+        hook = hook.next;
+      }
+      if (!hook?.queue?.dispatch) return 'no-dispatch';
+      hook.queue.dispatch((prev) => ({ ...prev, sidebarCollapsed: ${collapsed ? 'true' : 'false'} }));
       return 'ok';
     })()`,
     returnByValue: true,
@@ -383,6 +425,16 @@ async function main() {
 
     await waitForAppReady(ws);
 
+    // At 150% zoom and above the app forces the sidebar to icons only, which
+    // would collapse it in every screenshot.
+    const { result: zoom } = await cdpSend(ws, 'Runtime.evaluate', {
+      expression: 'window.electronAPI.app.getZoomFactor?.() ?? 1',
+      returnByValue: true,
+    });
+    if (zoom?.value >= 1.5) {
+      console.warn(`  The app is zoomed to ${Math.round(zoom.value * 100)}%, so the sidebar will be collapsed in every screenshot. Reset the zoom (Cmd/Ctrl+0) and run again.`);
+    }
+
     fs.mkdirSync(outDir, { recursive: true });
 
     // themes is empty when --theme= was passed explicitly: do a single pass
@@ -399,7 +451,13 @@ async function main() {
 
       for (const view of views) {
         const modalTrigger = MODAL_TRIGGERS[view];
-        const navView = modalTrigger ? modalTrigger.parentView : view;
+        const variant = VARIANTS[view];
+        const navView = modalTrigger?.parentView ?? variant?.parentView ?? view;
+
+        const collapsed = await setSidebarCollapsed(ws, variant?.sidebarCollapsed ?? false);
+        if (collapsed !== 'ok') {
+          console.warn(`  Setting the sidebar state returned: ${collapsed}`);
+        }
 
         if (navView === 'dashboard') {
           const injected = await injectFakeDashboardData(ws);

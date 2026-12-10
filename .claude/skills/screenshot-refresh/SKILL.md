@@ -1,6 +1,6 @@
 ---
 name: screenshot-refresh
-description: Launches the real Electron app with remote debugging, drives the renderer via the Chrome DevTools Protocol, and captures a PNG per sidebar view (dashboard, mappings, mocks, log, settings, about) plus the Add Mapping / Add Mock modals, in both light and dark themes, to use in the README. Use when asked to update/refresh screenshots or take new screenshots of the app.
+description: Launches the real Electron app with remote debugging, drives the renderer via the Chrome DevTools Protocol, and captures a PNG per sidebar view (dashboard, mappings, mocks, log, settings, about) plus the Add Mapping / Add Mock modals and the Dashboard with the sidebar collapsed, in both light and dark themes, to use in the README. Use when asked to update/refresh screenshots or take new screenshots of the app.
 ---
 
 Run the bundled script to (re)build the renderer and capture fresh screenshots:
@@ -24,14 +24,14 @@ By default this captures `dashboard`, `mappings`, `mocks`, `log`, and `settings`
 
 ```bash
 node .claude/skills/screenshot-refresh/capture-screenshots.mjs \
-  --views=dashboard,mappings,mocks,log,settings,about,mapping-add,mock-add \
+  --views=dashboard,dashboard-collapsed,mappings,mocks,log,settings,about,mapping-add,mock-add \
   --width=1356 --height=796 --scale=2 \
   --theme=light,dark \
   --out-dir=assets/screenshots \
   --port=9333
 ```
 
-- `--views` — comma-separated subset of `dashboard`, `mappings`, `mocks`, `log`, `settings`, `about`, `mapping-add`, `mock-add`. Not included in the default list — pass them explicitly. `mapping-add`/`mock-add` are named `<parent>-add` (not `add-<parent>`) so the output files sort next to their parent view's screenshots. `dashboard` injects fake data (mappings, mocks, health statuses, and ~100 log entries spread over 30 minutes) via React fiber manipulation so the charts and stats are populated regardless of real app state. `log` is skipped (with a warning) if `settings.loggingEnabled` is off, since the nav item won't exist. `mock-add` is skipped (with a warning) if no mapping has mocking enabled, since the "+ Add Mock" button is disabled in that case — enable mocking on at least one mapping first if you need this screenshot.
+- `--views` — comma-separated subset of `dashboard`, `dashboard-collapsed`, `mappings`, `mocks`, `log`, `settings`, `about`, `mapping-add`, `mock-add`. `dashboard-collapsed`, `about`, `mapping-add` and `mock-add` aren't in the default list — pass them explicitly. `dashboard-collapsed` is the Dashboard with the sidebar collapsed to icons; every other view is captured with the sidebar expanded. The script sets `settings.sidebarCollapsed` in App's state for each capture (in memory only, so your saved sidebar choice is never changed and doesn't affect the output), and warns if the app is zoomed to 150% or more, where the sidebar is always collapsed. `mapping-add`/`mock-add` are named `<parent>-add` (not `add-<parent>`) so the output files sort next to their parent view's screenshots. `dashboard` injects fake data (mappings, mocks, health statuses, and ~100 log entries spread over 30 minutes) via React fiber manipulation so the charts and stats are populated regardless of real app state. `log` is skipped (with a warning) if `settings.loggingEnabled` is off, since the nav item won't exist. `mock-add` is skipped (with a warning) if no mapping has mocking enabled, since the "+ Add Mock" button is disabled in that case — enable mocking on at least one mapping first if you need this screenshot.
 - `--theme` — comma-separated subset of `light`, `dark` (default `light,dark`); sets `data-bs-theme` on `<html>` before capturing each. Pass `--theme=` (empty) to do a single pass without overriding the theme (uses whatever the app's current `colorMode` resolves to) and writes legacy `screenshot-<view>.png` names.
 - `--out-dir` — defaults to `assets/screenshots`, matching where the existing `screenshot-*.png` files already live.
 

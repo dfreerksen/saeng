@@ -11,6 +11,8 @@
   "nav.settings": "Cài đặt",
   "nav.help": "Trợ giúp",
   "nav.about": "Về",
+  "sidebar.collapse": "Thu gọn thanh bên",
+  "sidebar.expand": "Mở rộng thanh bên",
   "dashboard.title": "Bảng điều khiển",
   "dashboard.subtitle": "Tổng quan hoạt động proxy và tình trạng hệ thống",
   "dashboard.stats.totalRequests": "Tổng yêu cầu",
