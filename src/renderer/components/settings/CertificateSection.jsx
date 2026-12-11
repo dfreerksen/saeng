@@ -56,7 +56,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
             onClick={() => window.electronAPI.ssl.revealCA()}
           >
             <i className="bi bi-folder2-open" />
-            <span className="ms-2 d-none d-lg-inline">{t(`settings.cert.actions.show.${os}`)}</span>
+            <span className="ms-2 btn-label-lg">{t(`settings.cert.actions.show.${os}`)}</span>
           </button>
         </Tooltip>
 
@@ -76,7 +76,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
             }}
           >
             <i className="bi bi-shield-check" />
-            <span className="ms-2 d-none d-lg-inline">
+            <span className="ms-2 btn-label-lg">
               {trustingCA ? t('settings.cert.actions.installing') : t('settings.cert.actions.install')}
             </span>
           </button>
@@ -89,7 +89,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
             onClick={() => setConfirmAction('regenerate')}
           >
             <i className="bi bi-arrow-repeat" />
-            <span className="ms-2 d-none d-lg-inline">{t('settings.cert.actions.regenerate')}</span>
+            <span className="ms-2 btn-label-lg">{t('settings.cert.actions.regenerate')}</span>
           </button>
         </Tooltip>
 
@@ -100,7 +100,7 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
             onClick={() => setConfirmAction('delete')}
           >
             <i className="bi bi-trash" />
-            <span className="ms-2 d-none d-lg-inline">{t('settings.cert.actions.delete')}</span>
+            <span className="ms-2 btn-label-lg">{t('settings.cert.actions.delete')}</span>
           </button>
         </Tooltip>
       </div>

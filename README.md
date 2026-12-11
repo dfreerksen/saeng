@@ -51,7 +51,7 @@ xattr -cr /Applications/Saeng.app
 * Start proxy automatically on launch
 * Configurable icon mode — show the app in the system tray, dock/taskbar, or both
 * System tray integration on macOS, Windows, and Linux
-* Live request log with filter tabs (HTTP, HTTPS, WebSocket, JSON, XHR, document, CSS, JS, font, image, and more), with optional capture of request/response headers and bodies, and export to a HAR file
+* Live request log with filter tabs (WebSocket, JSON, Fetch/XHR, document, CSS, JS, font, image, and more), with optional capture of request/response headers and bodies, a pause button to hold the list still while you read it, and export to a HAR file
 * Optional backend health checks with live status indicators per mapping
 * Notifies you in the titlebar when a newer version is available on GitHub
 * Remembers the window size between launches
@@ -73,7 +73,7 @@ Enable **Show Dashboard** in Settings to add an overview screen as the first sid
 
 ### Request log
 
-The **Log** view shows a live list of requests proxied through Saeng. Use the filter tabs above the log to narrow entries by request type (HTTP, HTTPS, WebSocket, JSON, XHR, document, CSS, JS, font, image, manifest, WASM, GraphQL, and more). Enable **Log headers** and/or **Log bodies** in Settings to capture request/response headers and bodies (up to 64 KB each) — off by default since they can contain sensitive data. When enabled, each entry can be expanded to inspect the captured details. Use **Export HAR** to save the current log as a `.har` file for use with browser dev tools or other HTTP debugging tools.
+The **Log** view shows a live list of requests proxied through Saeng. Use the filter tabs above the log to narrow entries by request type (WebSocket, JSON, Fetch/XHR, document, CSS, JS, font, image, manifest, WASM, GraphQL, and more). Click **Pause** to hold the list still while you read it; new requests are still recorded and appear when you click **Resume**. Enable **Log headers** and/or **Log bodies** in Settings to capture request/response headers and bodies (up to 64 KB each) — off by default since they can contain sensitive data. When enabled, each entry can be expanded to inspect the captured details. Use **Export HAR** to save the current log as a `.har` file for use with browser dev tools or other HTTP debugging tools.
 
 ### Health checks
 

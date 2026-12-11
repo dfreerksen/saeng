@@ -5,3 +5,18 @@
   margin: 0;
   padding: 0;
 }
+
+// Button text shown from Bootstrap's lg breakpoint (992px) up. Below it the
+// text is hidden visually but stays in the button as its accessible name.
+// (d-none would remove it from screen readers too, leaving an icon-only
+// button with no name.)
+.btn-label-lg {
+  @media (width < 992px) {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}

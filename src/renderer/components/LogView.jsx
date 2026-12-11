@@ -4,6 +4,7 @@ import { statusBadgeClass } from '../js/utils.js';
 import Tooltip from './utilities/Tooltip.jsx';
 import LogDetailPanel from './LogDetailPanel.jsx';
 import { useI18nT } from '../js/i18nContext.js';
+import { useResultsAnnouncement } from '../js/useResultsAnnouncement.js';
 
 function matchHeaders(headers, q) {
   if (!headers) return false;
@@ -15,8 +16,24 @@ function matchHeaders(headers, q) {
   return false;
 }
 
-export default memo(function LogView({ entries, onClear, onExportHar, onConvertToMock, settings }) {
+export default memo(function LogView({ entries: liveEntries, onClear, onExportHar, onConvertToMock, settings }) {
   const t = useI18nT();
+  // Pausing freezes the list so new requests don't shift the rows while
+  // someone is reading or tabbing through them (WCAG 2.2.2). New requests
+  // are still recorded and appear on resume; only the count is shown meanwhile.
+  const [pausedEntries, setPausedEntries] = useState(null);
+  const paused = pausedEntries !== null;
+  // Clear empties the log while paused too (adjust-state-during-render).
+  if (paused && liveEntries.length === 0 && pausedEntries.length > 0) {
+    setPausedEntries([]);
+  }
+  const entries = paused ? pausedEntries : liveEntries;
+  const newWhilePaused = useMemo(() => {
+    if (!paused) return 0;
+    const shown = new Set(pausedEntries.map((e) => e.id));
+    return liveEntries.filter((e) => !shown.has(e.id)).length;
+  }, [paused, pausedEntries, liveEntries]);
+  const togglePaused = () => setPausedEntries(paused ? null : liveEntries);
   const [selectedId, setSelectedId] = useState(null);
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,6 +57,13 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
   }, [entries, activeFilter, searchQuery]);
 
   const reversedEntries = useMemo(() => [...filteredEntries].reverse(), [filteredEntries]);
+
+  const resultsAnnouncement = useResultsAnnouncement(
+    `${activeFilter}\u0000${searchQuery}`,
+    filteredEntries.length > 0
+      ? t('log.results', { count: filteredEntries.length })
+      : t(searchQuery ? 'log.searchEmpty' : 'log.filterEmpty')
+  );
 
   const selectedEntry = useMemo(
     () => selectedId != null ? entries.find((e) => e.id === selectedId) ?? null : null,
@@ -78,16 +102,29 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
             <p className="subtitle h6">{t('log.subtitle')}</p>
           </div>
           <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
+            <Tooltip title={paused ? t('log.actions.resume') : t('log.actions.pause')}>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary btn-log-pause${paused ? ' active' : ''}`}
+                onClick={togglePaused}
+              >
+                <i className={`bi ${paused ? 'bi-play-fill' : 'bi-pause-fill'}`} aria-hidden="true" />
+                <span className="ms-2 btn-label-lg">{paused ? t('log.actions.resume') : t('log.actions.pause')}</span>
+                {paused && newWhilePaused > 0 && (
+                  <span className="badge badge-status-pending ms-2">{t('log.paused.newCount', { count: newWhilePaused })}</span>
+                )}
+              </button>
+            </Tooltip>
             <Tooltip title={t('log.actions.exportHar')}>
-              <button className="btn btn-outline-secondary" onClick={onExportHar} disabled={entries.length === 0}>
+              <button className="btn btn-outline-secondary" onClick={onExportHar} disabled={liveEntries.length === 0}>
                 <i className="bi bi-download" />
-                <span className="ms-2 d-none d-lg-inline">{t('log.actions.exportHar')}</span>
+                <span className="ms-2 btn-label-lg">{t('log.actions.exportHar')}</span>
               </button>
             </Tooltip>
             <Tooltip title={t('log.actions.clear')}>
-              <button className="btn btn-outline-secondary" onClick={onClear} disabled={entries.length === 0}>
+              <button className="btn btn-outline-secondary" onClick={onClear} disabled={liveEntries.length === 0}>
                 <i className="bi bi-trash" />
-                <span className="ms-2 d-none d-lg-inline">{t('log.actions.clear')}</span>
+                <span className="ms-2 btn-label-lg">{t('log.actions.clear')}</span>
               </button>
             </Tooltip>
           </div>
@@ -124,6 +161,9 @@ export default memo(function LogView({ entries, onClear, onExportHar, onConvertT
           </button>
         ))}
       </div>
+
+      {/* Reads out what a search or filter change did; see useResultsAnnouncement. */}
+      <div className="visually-hidden" role="status">{resultsAnnouncement}</div>
 
       {entries.length === 0 ? (
         <div className="empty-state" id="logEmptyState">

@@ -1,9 +1,23 @@
+// Top-centre, just below the 38px title bar. Error toasts stay until closed,
+// so they must not sit over something that can have keyboard focus: the
+// bottom-right corner (where they used to be) covers dialogs' Save/Cancel
+// buttons and the table's row actions in a small window, while the top
+// centre has only the page title beneath it.
 #toast {
-  bottom: 20px;
+  align-items: center;
+  -webkit-app-region: no-drag;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  left: 50%;
+  max-width: min(480px, calc(100vw - 40px));
   position: fixed;
-  right: 20px;
+  top: 46px;
+  transform: translateX(-50%);
+  width: max-content;
   z-index: 9999;
+
+  .alert {
+    margin: 0;
+  }
 }

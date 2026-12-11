@@ -320,3 +320,23 @@ describe('MocksView — switch labels', () => {
     }
   });
 });
+
+describe('MocksView — disabled switches', () => {
+  it('says why a switch is disabled when its mapping is off', () => {
+    const disabledMapping = { ...SAMPLE_MAPPINGS[0], enabled: false };
+    renderMocksView({
+      mappings: [disabledMapping],
+      mocks: [{ id: 'k1', mappingId: disabledMapping.id, method: 'GET', pathPattern: '^/a$', statusCode: 200, enabled: true }],
+    });
+    const box = screen.getByRole('checkbox', { name: 'mocks.table.toggleMock' });
+    expect(box).toBeDisabled();
+    expect(box).toHaveAccessibleDescription('mocks.table.mappingDisabled');
+  });
+
+  it('has no such description when the mapping is on', () => {
+    renderMocksView({
+      mocks: [{ id: 'k1', mappingId: SAMPLE_MAPPINGS[0].id, method: 'GET', pathPattern: '^/a$', statusCode: 200, enabled: true }],
+    });
+    expect(screen.getByRole('checkbox', { name: 'mocks.table.toggleMock' })).not.toHaveAccessibleDescription();
+  });
+});

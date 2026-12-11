@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('bootstrap', () => ({
   Tooltip: vi.fn(function BsTooltipMock() {
@@ -186,3 +186,112 @@ describe('Tooltip', () => {
     });
   });
 });
+
+describe('Tooltip — hoverable', () => {
+  // Stands in for the tooltip element Bootstrap inserts, wired up the way
+  // Bootstrap does it: aria-describedby on the trigger, then 'inserted'.
+  function showTooltipElement(trigger) {
+    const tipEl = document.createElement('div');
+    tipEl.id = 'tooltip-test';
+    document.body.appendChild(tipEl);
+    trigger.setAttribute('aria-describedby', tipEl.id);
+    fireEvent(trigger, new Event('show.bs.tooltip'));
+    fireEvent(trigger, new Event('inserted.bs.tooltip'));
+    return tipEl;
+  }
+
+  function bootstrapHide(trigger) {
+    const event = new Event('hide.bs.tooltip', { cancelable: true });
+    trigger.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  beforeEach(() => {
+    vi.mocked(BsTooltip).mockClear();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    document.getElementById('tooltip-test')?.remove();
+  });
+
+  it('gives Bootstrap a short hide delay, time to move onto the tooltip', () => {
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    expect(BsTooltip).toHaveBeenCalledWith(
+      expect.any(Element),
+      expect.objectContaining({ delay: { show: 0, hide: 100 } })
+    );
+  });
+
+  it("cancels Bootstrap's hide while the pointer is over the tooltip", () => {
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const button = screen.getByText('Btn');
+    const tipEl = showTooltipElement(button);
+    expect(bootstrapHide(button)).toBe(false);
+    fireEvent.mouseEnter(tipEl);
+    expect(bootstrapHide(button)).toBe(true);
+  });
+
+  it('closes once the pointer leaves the tooltip', () => {
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const instance = vi.mocked(BsTooltip).mock.instances[0];
+    const tipEl = showTooltipElement(screen.getByText('Btn'));
+    fireEvent.mouseEnter(tipEl);
+    fireEvent.mouseLeave(tipEl);
+    vi.advanceTimersByTime(99);
+    expect(instance.hide).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(instance.hide).toHaveBeenCalledOnce();
+  });
+
+  it('stays open when the pointer goes from the tooltip back to its element', () => {
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const instance = vi.mocked(BsTooltip).mock.instances[0];
+    const button = screen.getByText('Btn');
+    const tipEl = showTooltipElement(button);
+    fireEvent.mouseEnter(tipEl);
+    fireEvent.mouseLeave(tipEl);
+    vi.advanceTimersByTime(50);
+    fireEvent.mouseEnter(button);
+    vi.advanceTimersByTime(500);
+    expect(instance.hide).not.toHaveBeenCalled();
+  });
+
+  it('stays open while its element has keyboard focus', () => {
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const instance = vi.mocked(BsTooltip).mock.instances[0];
+    const button = screen.getByText('Btn');
+    button.focus();
+    const tipEl = showTooltipElement(button);
+    fireEvent.mouseEnter(tipEl);
+    fireEvent.mouseLeave(tipEl);
+    vi.advanceTimersByTime(500);
+    expect(instance.hide).not.toHaveBeenCalled();
+  });
+
+  it('still closes on Escape with the pointer resting on the tooltip', () => {
+    let hidePrevented = null;
+    vi.mocked(BsTooltip).mockImplementationOnce(function BsTooltipMock(el) {
+      this.dispose = vi.fn();
+      this.hide = vi.fn(() => { hidePrevented = bootstrapHide(el); });
+    });
+    render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const tipEl = showTooltipElement(screen.getByText('Btn'));
+    fireEvent.mouseEnter(tipEl);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(hidePrevented).toBe(false);
+  });
+
+  it('stops its timer when unmounted', () => {
+    const { unmount } = render(<Tooltip title="Hint"><button>Btn</button></Tooltip>);
+    const instance = vi.mocked(BsTooltip).mock.instances[0];
+    const tipEl = showTooltipElement(screen.getByText('Btn'));
+    fireEvent.mouseEnter(tipEl);
+    fireEvent.mouseLeave(tipEl);
+    unmount();
+    vi.advanceTimersByTime(500);
+    expect(instance.hide).not.toHaveBeenCalled();
+  });
+});
+

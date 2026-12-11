@@ -1,5 +1,6 @@
 import { memo, useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useI18nT } from '../js/i18nContext.js';
+import { useResultsAnnouncement } from '../js/useResultsAnnouncement.js';
 import {
   HELP_DOCS,
   HELP_GROUPS,
@@ -31,6 +32,10 @@ export default memo(function HelpView({ locale }) {
   const html = useMemo(() => renderDoc(doc.source), [doc]);
   const results = useMemo(() => searchDocs(query), [query]);
   const isSearching = query.trim() !== '';
+  const resultsAnnouncement = useResultsAnnouncement(
+    query,
+    !isSearching ? '' : results.length > 0 ? t('help.search.results', { count: results.length }) : t('help.search.noResults')
+  );
 
   // Scroll to the requested heading, or to the top when opening a doc.
   useEffect(() => {
@@ -155,6 +160,8 @@ export default memo(function HelpView({ locale }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {/* Reads out the number of matching articles; see useResultsAnnouncement. */}
+          <div className="visually-hidden" role="status">{resultsAnnouncement}</div>
           {isSearching ? (
             results.length > 0 ? (
               <ul className="help-nav-list">{results.map(renderNavItem)}</ul>

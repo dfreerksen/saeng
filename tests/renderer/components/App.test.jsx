@@ -968,3 +968,20 @@ describe('App — sidebar collapsing', () => {
   });
 });
 
+describe('App — proxy changes from the tray', () => {
+  it('announces a proxy start or stop that came from the tray menu', async () => {
+    await renderApp();
+    const onStatusChanged = window.electronAPI.proxy.onStatusChanged.mock.calls[0][0];
+    await act(async () => { onStatusChanged({ running: true }); });
+    expect(screen.getByText('flash.proxy.started')).toBeInTheDocument();
+    await act(async () => { onStatusChanged({ running: false }); });
+    expect(screen.getByText('flash.proxy.stopped')).toBeInTheDocument();
+  });
+
+  it('says nothing when the pushed state matches what is already shown', async () => {
+    await renderApp();
+    const onStatusChanged = window.electronAPI.proxy.onStatusChanged.mock.calls[0][0];
+    await act(async () => { onStatusChanged({ running: false }); });
+    expect(screen.queryByText('flash.proxy.stopped')).not.toBeInTheDocument();
+  });
+});

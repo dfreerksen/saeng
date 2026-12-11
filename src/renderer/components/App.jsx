@@ -65,6 +65,9 @@ export default function App() {
   const [i18nStrings, setI18nStrings] = useState({});
   // Pre-init fallback; the real value comes from settings once init() resolves.
   const logMaxEntriesRef = useRef(300);
+  // Latest values for the proxy:status listener, which is registered once at
+  // startup and would otherwise only see the first render's t/showToast/state.
+  const proxyStatusRef = useRef(null);
 
   const t = useCallback((key, vars) => {
     let str = i18nStrings[key] ?? key;
@@ -149,6 +152,16 @@ export default function App() {
     init();
 
     window.electronAPI.proxy.onStatusChanged((data) => {
+      // Only the tray menu (and start-on-launch) push this: the app's own
+      // proxy button already shows a message. Announce tray changes the same
+      // way, but not while still loading (start-on-launch).
+      const latest = proxyStatusRef.current;
+      if (latest?.ready && data.running !== latest.running) {
+        latest.showToast(
+          latest.t(data.running ? 'flash.proxy.started' : 'flash.proxy.stopped'),
+          data.running ? 'success' : 'info'
+        );
+      }
       setProxyRunning(data.running);
     });
 
@@ -260,6 +273,10 @@ export default function App() {
       setCurrentView((view) => (view === 'log' ? 'mappings' : view));
     }
   }, []);
+
+  useEffect(() => {
+    proxyStatusRef.current = { ready: !isLoading, running: proxyRunning, t, showToast };
+  });
 
   const toggleSidebar = useCallback(() => {
     updateSettings({ sidebarCollapsed: !settings.sidebarCollapsed });

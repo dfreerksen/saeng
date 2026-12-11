@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HelpView from '../../../src/renderer/components/HelpView.jsx';
 
@@ -142,3 +142,21 @@ describe('HelpView — focus after following a link', () => {
   });
 });
 
+describe('HelpView — search announcements', () => {
+  it('announces how many articles match, and when none do', () => {
+    vi.useFakeTimers();
+    try {
+      render(<HelpView locale="en" />);
+      const search = screen.getByRole('searchbox', { name: 'help.search.placeholder' });
+      const status = document.querySelector('.help-nav .visually-hidden[role="status"]');
+      fireEvent.change(search, { target: { value: 'rails' } });
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(status).toHaveTextContent('help.search.results');
+      fireEvent.change(search, { target: { value: 'zzzznotathing' } });
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(status).toHaveTextContent('help.search.noResults');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

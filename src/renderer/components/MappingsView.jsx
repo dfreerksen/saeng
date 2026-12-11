@@ -85,19 +85,19 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
             <Tooltip title={t('mappings.actions.import')}>
               <button className="btn btn-outline-secondary" onClick={onImport}>
                 <i className="bi bi-upload" />
-                <span className="ms-2 d-none d-lg-inline">{t('mappings.actions.import')}</span>
+                <span className="ms-2 btn-label-lg">{t('mappings.actions.import')}</span>
               </button>
             </Tooltip>
             <Tooltip title={t('mappings.actions.export')}>
               <button className="btn btn-outline-secondary" onClick={onExport} disabled={mappings.length === 0}>
                 <i className="bi bi-download" />
-                <span className="ms-2 d-none d-lg-inline">{t('mappings.actions.export')}</span>
+                <span className="ms-2 btn-label-lg">{t('mappings.actions.export')}</span>
               </button>
             </Tooltip>
             <Tooltip title={t('mappings.actions.add')}>
               <button className="btn btn-primary" onClick={onAdd}>
                 <i className="bi bi-plus" />
-                <span className="ms-2 d-none d-lg-inline">{t('mappings.actions.add')}</span>
+                <span className="ms-2 btn-label-lg">{t('mappings.actions.add')}</span>
               </button>
             </Tooltip>
           </div>

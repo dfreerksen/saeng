@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import LogView from '../../../src/renderer/components/LogView.jsx';
 
@@ -671,5 +671,61 @@ describe('LogView — keyboard access', () => {
     fireEvent.click(json);
     expect(json).toHaveAttribute('aria-pressed', 'true');
     expect(all).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+describe('LogView — pausing', () => {
+  it('holds new requests while paused and shows how many arrived', () => {
+    const { container, rerender } = renderLogView({ entries: SAMPLE_ENTRIES });
+    fireEvent.click(screen.getByRole('button', { name: 'log.actions.pause' }));
+    const newEntry = { id: '4', timestamp: 1700000003000, method: 'GET', hostname: 'myapp.local', path: '/new', status: 200, latencyMs: 5, https: false };
+    rerender(<LogView entries={[...SAMPLE_ENTRIES, newEntry]} onClear={vi.fn()} onExportHar={vi.fn()} onConvertToMock={vi.fn()} />);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+    const resume = screen.getByRole('button', { name: /log\.actions\.resume/ });
+    expect(resume).toHaveTextContent('log.paused.newCount');
+    fireEvent.click(resume);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'log.actions.pause' })).toBeInTheDocument();
+  });
+
+  it('shows no count when nothing new has arrived', () => {
+    renderLogView({ entries: SAMPLE_ENTRIES });
+    fireEvent.click(screen.getByRole('button', { name: 'log.actions.pause' }));
+    expect(screen.getByRole('button', { name: 'log.actions.resume' })).not.toHaveTextContent('log.paused.newCount');
+  });
+
+  it('empties the list when the log is cleared while paused', () => {
+    const { container, rerender } = renderLogView({ entries: SAMPLE_ENTRIES });
+    fireEvent.click(screen.getByRole('button', { name: 'log.actions.pause' }));
+    rerender(<LogView entries={[]} onClear={vi.fn()} onExportHar={vi.fn()} onConvertToMock={vi.fn()} />);
+    expect(container.querySelector('#logEmptyState')).toBeInTheDocument();
+  });
+});
+
+describe('LogView — result announcements', () => {
+  it('announces the result count after the filter changes', () => {
+    vi.useFakeTimers();
+    try {
+      renderLogView({ entries: SAMPLE_ENTRIES });
+      const status = document.querySelector('.visually-hidden[role="status"]');
+      expect(status).toHaveTextContent('');
+      fireEvent.click(screen.getByRole('button', { name: 'log.filter.json' }));
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(status).toHaveTextContent('log.filterEmpty');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('announces the result count after a search', () => {
+    vi.useFakeTimers();
+    try {
+      renderLogView({ entries: SAMPLE_ENTRIES });
+      fireEvent.change(screen.getByRole('textbox', { name: 'log.search.placeholder' }), { target: { value: 'users' } });
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(document.querySelector('.visually-hidden[role="status"]')).toHaveTextContent('log.results');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -29,11 +29,9 @@ A tab bar above the log lets you filter entries by type:
 | Tab | Shows |
 | --- | --- |
 | All | Every entry |
-| HTTP | Plain HTTP requests |
-| HTTPS | Requests proxied over HTTPS |
 | WS | WebSocket connections |
 | JSON | Responses with a JSON content type |
-| XHR | XMLHttpRequest / Fetch calls |
+| Fetch/XHR | XMLHttpRequest / Fetch calls |
 | Doc | HTML document requests |
 | CSS | Stylesheet requests |
 | JS | JavaScript requests |
@@ -55,6 +53,10 @@ By default only metadata (method, status, latency, etc.) is recorded per request
 - **Log Request/Response Body** — captures up to 64 KB of request and response body. Larger bodies are captured up to that limit and marked as truncated. Visible in the expanded row detail.
 
 These settings take effect immediately without restarting the proxy.
+
+## Pausing the Log
+
+New requests appear at the top of the log as they arrive. To keep the list still while you read it, click **Pause** in the Logs toolbar. Saeng keeps recording in the background, and the button shows how many new requests have arrived (for example **New: 12**). Click **Resume** to add them to the list.
 
 ## Clearing Logs
 
