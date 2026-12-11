@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.0] - 2026-12-10
+
+### Added
+
+- Collapsible sidebar that shows icons only, with tooltips for each item; your choice is remembered, and the sidebar collapses automatically when the window is zoomed to 150% or more
+- Pause button in the request log that freezes the list so rows don't move while you read them, with a count of new requests that arrived meanwhile
+- Text summaries of the Dashboard charts for screen readers
+- The window title now shows the current view
+- An explanation of why a mock is disabled when its mapping is turned off
+- An accessibility guide for contributors and an accessibility issue template
+
+### Changed
+
+- Better keyboard and screen reader support throughout: dialogs keep focus inside and return it when closed, every control and form field has a label, the current view and selected items are announced, and search and filter results in the Log and Help views are announced
+- Mapping health status uses a different icon for each state, so it isn't shown by color alone
+- Higher contrast for text, icons and focus outlines in both light and dark themes, plus support for Windows high-contrast (forced colors) mode and the reduced-motion setting
+- Tooltips stay open while you move the pointer onto them, and Escape closes a tooltip without also closing the dialog behind it
+- Error notifications stay until dismissed, and all notifications now appear at the top centre so they don't cover dialog buttons
+- Starting or stopping the proxy from the tray menu now shows a notification in the app window
+
+[1.33.0]: https://github.com/dfreerksen/saeng/releases/tag/v1.33.0
+
 ## [1.32.0] - 2026-12-09
 
 ### Added
