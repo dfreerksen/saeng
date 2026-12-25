@@ -78,7 +78,7 @@
     "markdownlint": "^0.42.2",
     "marked": "^18.2.0",
     "react": "^19.3.0",
-    "react-chartjs-2": "^6.0.0",
+    "react-chartjs-2": "^6.0.2",
     "react-dom": "^19.3.0",
     "sass": "^1.109.0",
     "stylelint": "^18.2.0",
