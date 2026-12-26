@@ -1,0 +1,14 @@
+// Clears the browser's default margins and padding. It's in a cascade layer,
+// and loaded before Bootstrap in styles.scss, so that every other rule wins
+// over it. Outside a layer it would beat all of Bootstrap 6's styles, which are
+// themselves in layers, and strip the spacing from buttons, tables and the
+// margin/padding utilities.
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+}

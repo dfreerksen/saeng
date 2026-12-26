@@ -53,9 +53,11 @@ describe('Toast', () => {
     expect(container.querySelector('.alert-success')).toBeInTheDocument();
   });
 
-  it('applies alert-error class for error type', () => {
+  it("applies Bootstrap's alert-danger class for error type", () => {
+    // Bootstrap has no alert-error, so that class would leave errors uncolored.
     const { container } = render(<Toast toasts={[{ id: 1, message: 'Err', type: 'error' }]} />);
-    expect(container.querySelector('.alert-error')).toBeInTheDocument();
+    expect(container.querySelector('.alert-danger')).toBeInTheDocument();
+    expect(container.querySelector('.alert-error')).not.toBeInTheDocument();
   });
 
   it('applies alert-info class for info type', () => {

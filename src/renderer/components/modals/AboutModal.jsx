@@ -27,22 +27,22 @@ export default function AboutModal({ version, electronVersion, nodeVersion, reac
             </p>
             <div className="container text-center mt-3 mb-3">
               <div className="row align-items-start">
-                <div className="col-3 p-6">
+                <div className="col-3">
                   <Tooltip title={electronVersion ? `Electron v${electronVersion}` : 'Electron'}>
                     <img src="images/tech/electron.svg" style={{ width: '64px' }} alt={electronVersion ? `Electron v${electronVersion}` : 'Electron'} />
                   </Tooltip>
                 </div>
-                <div className="col-3 p-6">
+                <div className="col-3">
                   <Tooltip title={nodeVersion ? `Node.js v${nodeVersion}` : 'Node.js'}>
                     <img src="images/tech/nodejs.svg" style={{ width: '64px' }} alt={nodeVersion ? `Node.js v${nodeVersion}` : 'Node.js'} />
                   </Tooltip>
                 </div>
-                <div className="col-3 p-6">
+                <div className="col-3">
                   <Tooltip title={reactVersion ? `React v${reactVersion}` : 'React'}>
                     <img src="images/tech/react.svg" style={{ width: '64px' }} alt={reactVersion ? `React v${reactVersion}` : 'React'} />
                   </Tooltip>
                 </div>
-                <div className="col-3 p-6">
+                <div className="col-3">
                   <Tooltip title={bootstrapVersion ? `Bootstrap v${bootstrapVersion}` : 'Bootstrap'}>
                     <img src="images/tech/bootstrap.svg" style={{ width: '64px' }} alt={bootstrapVersion ? `Bootstrap v${bootstrapVersion}` : 'Bootstrap'} />
                   </Tooltip>
