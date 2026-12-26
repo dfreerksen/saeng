@@ -28,10 +28,6 @@
   font-weight: 600;
 }
 
-.domain-cell {
-  color: var(--saeng-accent);
-}
-
 // A Bootstrap Icon per state (check / cross / dash), so the shape carries the
 // status as well as the color.
 .health-dot {
@@ -216,8 +212,8 @@
   }
 
   &.active {
-    border-bottom-color: var(--saeng-accent);
-    color: var(--saeng-accent);
+    border-bottom-color: var(--saeng-text-accent);
+    color: var(--saeng-text-accent);
     font-weight: 600;
   }
 }
@@ -347,8 +343,8 @@
   }
 
   &.active {
-    border-bottom-color: var(--saeng-accent);
-    color: var(--saeng-accent);
+    border-bottom-color: var(--saeng-text-accent);
+    color: var(--saeng-text-accent);
     font-weight: 600;
   }
 }

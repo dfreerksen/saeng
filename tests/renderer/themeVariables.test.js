@@ -32,6 +32,15 @@ describe('theme variables', () => {
     // which change between versions; _bootstrap-theme.scss only sets them.
     expect(unknown).toEqual([]);
   });
+
+  it('use a --saeng-text-* color for text, not the accent or a base color', () => {
+    // Those are for fills and borders, and too low in contrast to read.
+    const offenders = files.flatMap((file) =>
+      [...readScss(file).matchAll(/^\s*color:\s*var\((--saeng-(?:accent|base-\w+))\)/gm)]
+        .map(([, name]) => `${file}: ${name}`)
+    );
+    expect(offenders).toEqual([]);
+  });
 });
 
 function luminance(hex) {

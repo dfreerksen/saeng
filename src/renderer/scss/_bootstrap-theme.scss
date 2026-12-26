@@ -19,6 +19,12 @@
   --bs-tertiary-bg: var(--saeng-primary-color);
 }
 
+// Set directly: Bootstrap builds link colors from --bs-link-color-rgb, one of
+// the variables to avoid. Its light theme blue is also under 4.5:1 here.
+a {
+  color: var(--saeng-text-accent);
+}
+
 .table {
   --bs-table-accent-bg: var(--saeng-secondary-color);
   --bs-table-bg: var(--saeng-primary-color);

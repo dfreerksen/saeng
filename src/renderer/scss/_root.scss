@@ -19,6 +19,8 @@
   --saeng-secondary-color: #ece8e1;
   --saeng-secondary-complement-color: #1c1917;
 
+  // For fills, borders and switches. Text and links use --saeng-text-accent:
+  // in the dark theme this one is under 4.5:1.
   --saeng-accent: #112b9d;
 
   --saeng-border: #ddd8d0;
@@ -42,9 +44,10 @@
   // including hovered table rows.
   --saeng-text-muted: #67625b;
 
-  // Text in semantic colors (badges, form errors, warnings, dashboard values,
-  // outline buttons). The base colors below are under 4.5:1 for text here
+  // Text in the accent color (links, the current view or tab) and in semantic
+  // colors (badges, form errors, warnings, dashboard values, outline buttons). The base colors below are under 4.5:1 for text here
   // (yellow and cyan badly), so text uses darker shades from the same palette.
+  --saeng-text-accent: #112b9d;
   --saeng-text-primary: #084298;
   --saeng-text-success: #0f5132;
   --saeng-text-danger: #842029;
@@ -94,6 +97,7 @@
   --saeng-bg-hover: #3a3733;
   --saeng-text-muted: #a49f9a;
 
+  --saeng-text-accent: #8fa2ff;
   --saeng-text-primary: #9ec5fe;
   --saeng-text-success: #a3cfbb;
   --saeng-text-danger: #f1aeb5;
