@@ -45,8 +45,9 @@
   --saeng-text-muted: #67625b;
 
   // Text in the accent color (links, the current view or tab) and in semantic
-  // colors (badges, form errors, warnings, dashboard values, outline buttons). The base colors below are under 4.5:1 for text here
-  // (yellow and cyan badly), so text uses darker shades from the same palette.
+  // colors (badges, form errors, warnings, dashboard values, outline buttons).
+  // The base colors below are under 4.5:1 for text here (yellow and cyan
+  // badly), so text uses darker shades from the same palette.
   --saeng-text-accent: #112b9d;
   --saeng-text-primary: #084298;
   --saeng-text-success: #0f5132;
@@ -54,6 +55,9 @@
   --saeng-text-info: #055160;
   --saeng-text-warning: #664d03;
   --saeng-text-secondary: #495057;
+
+  // Inline code, such as the path patterns in the Mocks table.
+  --saeng-text-code: #ab296a;
 
   // Base semantic colors, the same in both themes. For tinted backgrounds,
   // borders and dots only; use the --saeng-text-* colors for text.
@@ -104,6 +108,7 @@
   --saeng-text-info: #0dcaf0;
   --saeng-text-warning: #ffc107;
   --saeng-text-secondary: #adb5bd;
+  --saeng-text-code: #e685b5;
 }
 
 [data-bs-theme="light"] {
