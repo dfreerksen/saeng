@@ -13,9 +13,9 @@
   outline: none;
 }
 
-/* Optional: Reduce opacity of the default black backdrop to allow blur to show */
+// No dimming behind a dialog: the blur above sets it apart from the page.
 .modal-backdrop {
-  background-color: color-mix(in srgb, var(--bs-modal-bg) 100%, transparent);
+  background-color: transparent;
 }
 
 .export-list {
@@ -82,10 +82,10 @@
 }
 
 .mock-modal-help-pane {
-  border-inline-start: 1px solid var(--bs-border-color);
+  border-inline-start: 1px solid var(--saeng-border);
   flex: 0 0 340px;
   max-height: 60vh;
-  padding-inline-start: var(--bs-modal-padding);
+  padding-inline-start: 1rem;
 }
 
 .btn-help {

@@ -15,7 +15,7 @@ export default {
   ],
   'rules': {
     'at-rule-no-unknown': [true, {
-      'ignoreAtRules': ['if', 'else', 'for', 'extend', 'include', 'mixin', 'use']
+      'ignoreAtRules': ['if', 'else', 'for', 'each', 'extend', 'include', 'mixin', 'use']
     }],
     'declaration-no-important': true,
     'order/order': [
