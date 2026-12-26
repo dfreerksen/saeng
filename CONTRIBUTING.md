@@ -19,7 +19,7 @@ Contributions to this project are [released to the public under the project's li
 
 ## Setting up your environment
 
-Saeng is an Electron app with a React renderer. You'll need Node `>=24.23.0` and npm `>=11.6.2` (the repo includes an `.nvmrc`). The [development guide](DEVELOPMENT.md) covers prerequisites, project structure, build steps, and debugging tips in detail.
+Saeng is an Electron app with a React renderer. You'll need Node `>=24.24.0` and npm `>=11.6.2` (the repo includes an `.nvmrc`). The [development guide](DEVELOPMENT.md) covers prerequisites, project structure, build steps, and debugging tips in detail.
 
 ```bash
 nvm install
@@ -41,9 +41,8 @@ npm start
    ```
 
 5. If your change touches the UI or the docs, follow the [accessibility contributor expectations](ACCESSIBILITY.md#contributor-expectations).
-6. Add an entry to [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]`.
-7. Push to your fork and [submit a pull request][pr], filling out the pull request template.
-8. Pat yourself on the back and wait for your pull request to be reviewed and merged.
+6. Push to your fork and [submit a pull request][pr], filling out the pull request template.
+7. Pat yourself on the back and wait for your pull request to be reviewed and merged.
 
 Here are a few things you can do that will increase the likelihood of your pull request being accepted:
 
