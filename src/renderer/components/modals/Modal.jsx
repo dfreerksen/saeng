@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useI18nT } from '../../js/i18nContext.js';
 
 const FOCUSABLE = [
   'a[href]',
@@ -17,7 +18,28 @@ function focusableIn(container) {
   return [...container.querySelectorAll(FOCUSABLE)].filter((el) => !el.closest('[hidden], [inert]'));
 }
 
-export default function Modal({ onClose, children }) {
+function classNames(...classes) {
+  return classes.filter(Boolean).join(' ');
+}
+
+// The parts of a dialog's content. They're here, with the frame, so Bootstrap's
+// modal class names live in one file: Bootstrap 6 renames them all (modal-body
+// becomes dialog-body, and so on). A footer goes after the body, or inside its
+// form when it holds the submit button.
+export function ModalBody({ className, children }) {
+  return <div className={classNames('modal-body', className)}>{children}</div>;
+}
+
+export function ModalFooter({ children }) {
+  return <div className="modal-footer">{children}</div>;
+}
+
+// `title` adds a header with the title, any `headerActions` and a close button.
+// A dialog without one marks its own heading with data-modal-title instead.
+// `size` is a Bootstrap size (lg), `scrollable` keeps a long body inside the
+// window, and `className` goes on the dialog box.
+export default function Modal({ title, headerActions, size, scrollable = false, className, onClose, children }) {
+  const t = useI18nT();
   const mouseDownOnBackdropRef = useRef(false);
   const dialogRef = useRef(null);
   const fallbackTitleId = useId();
@@ -81,6 +103,8 @@ export default function Modal({ onClose, children }) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const closeButton = <button type="button" className="btn-close" onClick={onClose} aria-label={t('common.close')} />;
+
   return (
     <>
       <div
@@ -95,7 +119,30 @@ export default function Modal({ onClose, children }) {
           mouseDownOnBackdropRef.current = false;
         }}
       >
-        {children}
+        <div
+          className={classNames(
+            'modal-dialog',
+            size && `modal-${size}`,
+            'modal-dialog-centered',
+            scrollable && 'modal-dialog-scrollable',
+            className,
+          )}
+        >
+          <div className="modal-content">
+            {title && (
+              <div className="modal-header">
+                <h1 className="modal-title fs-5">{title}</h1>
+                {headerActions ? (
+                  <div className="modal-header-actions">
+                    {headerActions}
+                    {closeButton}
+                  </div>
+                ) : closeButton}
+              </div>
+            )}
+            {children}
+          </div>
+        </div>
       </div>
       <div className="modal-backdrop fade show" />
     </>

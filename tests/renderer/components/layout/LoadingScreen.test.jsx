@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import LoadingScreen from '../../../../src/renderer/components/layout/LoadingScreen.jsx';
 import { I18nContext } from '../../../../src/renderer/js/i18nContext.js';
+
+// jsdom has no animations API, so each test says which transitions are running.
+function runningTransitions(...properties) {
+  Element.prototype.getAnimations = () => properties.map((transitionProperty) => ({ transitionProperty }));
+}
+
+beforeEach(() => runningTransitions('opacity'));
+afterEach(() => { delete Element.prototype.getAnimations; });
 
 describe('LoadingScreen', () => {
   it('renders a spinner with a translated accessible label', () => {
@@ -38,5 +46,30 @@ describe('LoadingScreen', () => {
     const { container } = render(<LoadingScreen fadingOut onExited={onExited} />);
     fireEvent.transitionEnd(container.querySelector('.app-loading-logo'), { propertyName: 'opacity' });
     expect(onExited).not.toHaveBeenCalled();
+  });
+
+  it('waits for the fade when one is running', () => {
+    const onExited = vi.fn();
+    const { rerender } = render(<LoadingScreen fadingOut={false} onExited={onExited} />);
+    rerender(<LoadingScreen fadingOut onExited={onExited} />);
+    expect(onExited).not.toHaveBeenCalled();
+  });
+
+  it('calls onExited straight away when no fade starts', () => {
+    // Happens when it is told to fade out before it was ever drawn: with no
+    // transition there is no transitionend to wait for.
+    runningTransitions();
+    const onExited = vi.fn();
+    const { rerender } = render(<LoadingScreen fadingOut={false} onExited={onExited} />);
+    expect(onExited).not.toHaveBeenCalled();
+    rerender(<LoadingScreen fadingOut onExited={onExited} />);
+    expect(onExited).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not mistake another transition for the fade', () => {
+    runningTransitions('transform');
+    const onExited = vi.fn();
+    render(<LoadingScreen fadingOut onExited={onExited} />);
+    expect(onExited).toHaveBeenCalledTimes(1);
   });
 });

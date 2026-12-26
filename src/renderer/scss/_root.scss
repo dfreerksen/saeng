@@ -46,6 +46,9 @@
 
   --saeng-font-size-small: 0.875rem;
 
+  --saeng-sidebar-width: 225px;
+  --saeng-sidebar-collapsed-width: 56px;
+
   --bs-black: #000;
   --bs-white: #fff;
 
@@ -225,9 +228,6 @@
   --saeng-text-info: #0dcaf0;
   --saeng-text-warning: #ffc107;
   --saeng-text-secondary: #adb5bd;
-
-  --saeng-sidebar-width: 225px;
-  --saeng-sidebar-collapsed-width: 56px;
 
   --bs-body-bg: #1c1b1a;
   --bs-body-bg-rgb: color-mix(in srgb, var(--bs-body-bg) 100%, transparent);

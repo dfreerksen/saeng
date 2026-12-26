@@ -106,6 +106,9 @@ beforeEach(() => {
     writable: true,
     configurable: true,
   });
+  // jsdom has no animations API. Say the loading screen's fade is running, as
+  // it normally is; tests then end it with a transitionend event.
+  Element.prototype.getAnimations = () => [{ transitionProperty: 'opacity' }];
 });
 
 async function renderApp(overrides = {}) {
@@ -192,6 +195,18 @@ describe('App — loading state', () => {
     });
     expect(container.querySelector('.app-loading')).not.toBeInTheDocument();
     expect(container.querySelector('.spinner-border')).not.toBeInTheDocument();
+  });
+
+  it('shows the main app without a fade when the data arrives before the first paint', async () => {
+    // The browser then starts no transition, so there's no transitionend.
+    Element.prototype.getAnimations = () => [];
+    window.electronAPI = makeElectronAPI();
+    let container;
+    await act(async () => {
+      ({ container } = render(<App />));
+    });
+    expect(container.querySelector('.app-loading')).not.toBeInTheDocument();
+    expect(screen.getByText('application.name')).toBeInTheDocument();
   });
 });
 

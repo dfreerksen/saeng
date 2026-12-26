@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import Modal from '../../../../src/renderer/components/modals/Modal.jsx';
+import Modal, { ModalBody, ModalFooter } from '../../../../src/renderer/components/modals/Modal.jsx';
 
 afterEach(() => {
   document.body.classList.remove('modal-open');
@@ -81,6 +81,58 @@ describe('Modal', () => {
     unmount();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  describe('frame', () => {
+    const dialogBox = () => screen.getByRole('dialog').querySelector('.modal-dialog');
+
+    it('wraps the content in a centered dialog box', () => {
+      render(<Modal onClose={() => {}}><p>Content</p></Modal>);
+      expect(dialogBox()).toHaveClass('modal-dialog modal-dialog-centered', { exact: true });
+      expect(screen.getByText('Content').parentElement).toHaveClass('modal-content');
+    });
+
+    it('adds the size, scrollable and custom classes', () => {
+      render(<Modal size="lg" scrollable className="mock-modal-expanded" onClose={() => {}}><p>Content</p></Modal>);
+      expect(dialogBox()).toHaveClass(
+        'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable mock-modal-expanded',
+        { exact: true }
+      );
+    });
+
+    it('has a header with the title and a close button', () => {
+      const onClose = vi.fn();
+      render(<Modal title="Edit Mapping" onClose={onClose}><p>Content</p></Modal>);
+      expect(screen.getByRole('dialog', { name: 'Edit Mapping' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Edit Mapping' })).toHaveClass('modal-title');
+      fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('has no header without a title', () => {
+      const { container } = render(<Modal onClose={() => {}}><p>Content</p></Modal>);
+      expect(container.querySelector('.modal-header')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'common.close' })).not.toBeInTheDocument();
+    });
+
+    it('puts header actions before the close button', () => {
+      const { container } = render(
+        <Modal title="Add Mock" headerActions={<button>Help</button>} onClose={() => {}}><p>Content</p></Modal>
+      );
+      const buttons = [...container.querySelectorAll('.modal-header button')];
+      expect(buttons).toEqual([screen.getByText('Help'), screen.getByRole('button', { name: 'common.close' })]);
+    });
+
+    it('has body and footer parts', () => {
+      render(
+        <Modal onClose={() => {}}>
+          <ModalBody className="mock-modal-body-split">Body</ModalBody>
+          <ModalFooter>Footer</ModalFooter>
+        </Modal>
+      );
+      expect(screen.getByText('Body')).toHaveClass('modal-body mock-modal-body-split', { exact: true });
+      expect(screen.getByText('Footer')).toHaveClass('modal-footer', { exact: true });
+    });
   });
 
   describe('dialog semantics and focus', () => {
