@@ -1,6 +1,7 @@
 import { memo, useState, useMemo, useRef } from 'react';
 import { FILTER_TABS, matchesFilter } from '../js/logFilter.js';
 import { statusBadgeClass } from '../js/utils.js';
+import Button from './utilities/Button.jsx';
 import Tooltip from './utilities/Tooltip.jsx';
 import LogDetailPanel from './LogDetailPanel.jsx';
 import { useI18nT } from '../js/i18nContext.js';
@@ -103,9 +104,11 @@ export default memo(function LogView({ entries: liveEntries, onClear, onExportHa
           </div>
           <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={paused ? t('log.actions.resume') : t('log.actions.pause')}>
-              <button
-                type="button"
-                className={`btn btn-outline-secondary btn-log-pause${paused ? ' active' : ''}`}
+              <Button
+                variant="secondary"
+                outline
+                className="btn-log-pause"
+                active={paused}
                 onClick={togglePaused}
               >
                 <i className={`bi ${paused ? 'bi-play-fill' : 'bi-pause-fill'}`} aria-hidden="true" />
@@ -113,19 +116,19 @@ export default memo(function LogView({ entries: liveEntries, onClear, onExportHa
                 {paused && newWhilePaused > 0 && (
                   <span className="badge badge-status-pending ms-2">{t('log.paused.newCount', { count: newWhilePaused })}</span>
                 )}
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('log.actions.exportHar')}>
-              <button className="btn btn-outline-secondary" onClick={onExportHar} disabled={liveEntries.length === 0}>
+              <Button variant="secondary" outline onClick={onExportHar} disabled={liveEntries.length === 0}>
                 <i className="bi bi-download" />
                 <span className="ms-2 btn-label-lg">{t('log.actions.exportHar')}</span>
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('log.actions.clear')}>
-              <button className="btn btn-outline-secondary" onClick={onClear} disabled={liveEntries.length === 0}>
+              <Button variant="secondary" outline onClick={onClear} disabled={liveEntries.length === 0}>
                 <i className="bi bi-trash" />
                 <span className="ms-2 btn-label-lg">{t('log.actions.clear')}</span>
-              </button>
+              </Button>
             </Tooltip>
           </div>
         </div>

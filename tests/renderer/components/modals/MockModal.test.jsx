@@ -2,10 +2,6 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../../../src/renderer/components/modals/Modal.jsx', () => ({
-  default: ({ children }) => <div data-testid="modal-wrapper">{children}</div>,
-}));
-
 vi.mock('../../../../src/renderer/components/utilities/Tooltip.jsx', () => ({
   default: ({ children }) => children,
 }));

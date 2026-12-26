@@ -6,13 +6,13 @@
   flex-shrink: 0;
   overflow-y: auto;
   padding: 16px 8px;
-  width: 200px;
+  width: var(--saeng-sidebar-width);
 }
 
 // Collapsed: icons only. Set by the sidebar toggle (remembered in settings) or
 // forced at 150% zoom and above.
 .sidebar.collapsed {
-  width: 56px;
+  width: var(--saeng-sidebar-collapsed-width);
 
   .nav-item {
     justify-content: center;
@@ -66,7 +66,7 @@
 
 .nav-item.active {
   background: var(--saeng-secondary-color);
-  color: var(--saeng-accent);
+  color: var(--saeng-text-accent);
 }
 
 .nav-icon {

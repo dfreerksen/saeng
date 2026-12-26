@@ -28,10 +28,6 @@
   font-weight: 600;
 }
 
-.domain-cell {
-  color: var(--saeng-accent);
-}
-
 // A Bootstrap Icon per state (check / cross / dash), so the shape carries the
 // status as well as the color.
 .health-dot {
@@ -83,32 +79,32 @@
 }
 
 .badge-https {
-  background: color-mix(in srgb, var(--bs-success) 15%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-success) 15%, transparent);
   color: var(--saeng-text-success);
 }
 
 .badge-http {
-  background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-primary) 12%, transparent);
   color: var(--saeng-text-primary);
 }
 
 .badge-status-ok {
-  background: color-mix(in srgb, var(--bs-success) 15%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-success) 15%, transparent);
   color: var(--saeng-text-success);
 }
 
 .badge-status-redirect {
-  background: color-mix(in srgb, var(--bs-info) 15%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-info) 15%, transparent);
   color: var(--saeng-text-info);
 }
 
 .badge-status-warn {
-  background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-warning) 18%, transparent);
   color: var(--saeng-text-warning);
 }
 
 .badge-status-error {
-  background: color-mix(in srgb, var(--bs-danger) 15%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-danger) 15%, transparent);
   color: var(--saeng-text-danger);
 }
 
@@ -118,13 +114,13 @@
 }
 
 .badge-mock {
-  background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-warning) 18%, transparent);
   color: var(--saeng-text-warning);
   margin-left: 6px;
 }
 
 .badge-conditions {
-  background: color-mix(in srgb, var(--bs-secondary) 15%, transparent);
+  background: color-mix(in srgb, var(--saeng-base-secondary) 15%, transparent);
   color: var(--saeng-text-secondary);
   margin-left: 6px;
 }
@@ -144,7 +140,7 @@
 }
 
 .log-search-input {
-  background-color: var(--saeng-input-bg, var(--saeng-secondary-color));
+  background-color: var(--saeng-secondary-color);
   border: 1px solid var(--saeng-border);
   border-radius: 4px;
   color: var(--saeng-text);
@@ -216,15 +212,15 @@
   }
 
   &.active {
-    border-bottom-color: var(--saeng-accent);
-    color: var(--saeng-accent);
+    border-bottom-color: var(--saeng-text-accent);
+    color: var(--saeng-text-accent);
     font-weight: 600;
   }
 }
 
 .log-path-cell {
   color: var(--saeng-primary-complement-color);
-  font-family: var(--bs-font-monospace, monospace);
+  font-family: var(--saeng-font-monospace);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -347,8 +343,8 @@
   }
 
   &.active {
-    border-bottom-color: var(--saeng-accent);
-    color: var(--saeng-accent);
+    border-bottom-color: var(--saeng-text-accent);
+    color: var(--saeng-text-accent);
     font-weight: 600;
   }
 }
@@ -426,7 +422,7 @@
 }
 
 .log-detail-url {
-  font-family: var(--bs-font-monospace, monospace);
+  font-family: var(--saeng-font-monospace);
 }
 
 .log-detail-error {
@@ -514,7 +510,7 @@
   background: var(--saeng-primary-color);
   border: 1px solid var(--saeng-border);
   border-radius: var(--saeng-radius-sm);
-  font-family: var(--bs-font-monospace, monospace);
+  font-family: var(--saeng-font-monospace);
   font-size: var(--saeng-font-size-small);
   margin: 0;
   max-height: 240px;

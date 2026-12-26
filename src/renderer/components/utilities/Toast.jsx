@@ -2,6 +2,9 @@ import { useI18nT } from '../../js/i18nContext.js';
 
 const ICONS = { success: 'check-circle', error: 'x-circle', info: 'info-circle' };
 
+// Toast types whose Bootstrap alert class has a different name.
+const ALERT_VARIANTS = { error: 'danger' };
+
 export default function Toast({ toasts, onDismiss }) {
   const t = useI18nT();
   // The container is always rendered, even when empty: screen readers only
@@ -10,7 +13,7 @@ export default function Toast({ toasts, onDismiss }) {
   return (
     <div id="toast" role="status" aria-live="polite">
       {toasts.map(({ id, message, type }) => (
-        <div key={id} className={`alert alert-${type} d-flex align-items-center`}>
+        <div key={id} className={`alert alert-${ALERT_VARIANTS[type] ?? type} d-flex align-items-center`}>
           <i className={`bi bi-${ICONS[type] ?? 'info-circle'} me-2`} aria-hidden="true" />
           <div>{message}</div>
           {onDismiss && (

@@ -65,7 +65,7 @@
 
   &.active {
     background: var(--saeng-secondary-color);
-    color: var(--saeng-accent);
+    color: var(--saeng-text-accent);
     font-weight: 500;
   }
 }
@@ -116,10 +116,6 @@
 
   h4 {
     font-size: 1rem;
-  }
-
-  a {
-    color: var(--saeng-accent);
   }
 
   code {

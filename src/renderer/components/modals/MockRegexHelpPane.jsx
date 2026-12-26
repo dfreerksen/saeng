@@ -1,3 +1,4 @@
+import Button from '../utilities/Button.jsx';
 import Tooltip from '../utilities/Tooltip.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
@@ -41,13 +42,14 @@ export default function MockRegexHelpPane({ showToast }) {
               </td>
               <td className="text-end">
                 <Tooltip title={t('mocks.modals.manage.help.copy')}>
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary btn-copy"
+                  <Button
+                    variant="secondary"
+                    outline
+                    className="btn-copy"
                     onClick={() => handleCopy(example.pattern)}
                   >
                     <i className="bi bi-clipboard" />
-                  </button>
+                  </Button>
                 </Tooltip>
               </td>
             </tr>

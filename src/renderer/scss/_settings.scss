@@ -1,6 +1,6 @@
 .settings-section {
   background: var(--saeng-primary-color);
-  border: 1px solid var(--border);
+  border: 1px solid var(--saeng-border);
   border-radius: var(--saeng-radius-md);
   margin-bottom: 16px;
   padding: 20px;
@@ -140,7 +140,7 @@
 
   pre {
     color: var(--saeng-primary-complement-color);
-    font-family: var(--bs-font-monospace, monospace);
+    font-family: var(--saeng-font-monospace);
     margin: 0;
     white-space: pre-wrap;
     word-break: break-all;

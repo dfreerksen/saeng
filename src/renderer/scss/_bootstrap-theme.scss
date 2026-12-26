@@ -1,0 +1,51 @@
+// Passes the app's theme (_root.scss) on to Bootstrap. The two meet here, so a
+// Bootstrap upgrade that renames its variables is a change to this file. (Two
+// rules elsewhere also set one, for a single element: .btn-help's icon and the
+// selected .log-row's background.) Only add a variable here if Bootstrap's own
+// value is wrong for the app; anything not listed keeps Bootstrap's default.
+
+// Avoid Bootstrap's --bs-*-rgb variables: they must be bare numbers such as
+// 13, 110, 253. A var(), rgb() or color-mix() in one makes every color built
+// from it invalid, and the element silently falls back to its parent's color.
+
+// One block covers both themes: the --saeng-* values change with the theme.
+:root {
+  --bs-body-bg: var(--saeng-page-bg);
+  --bs-body-color: var(--saeng-text);
+  --bs-border-color: var(--saeng-border);
+  --bs-code-color: var(--saeng-text-code);
+  --bs-emphasis-color: var(--saeng-text-emphasis);
+  --bs-secondary-bg: var(--saeng-secondary-color);
+  --bs-secondary-color: var(--saeng-text-muted);
+  --bs-tertiary-bg: var(--saeng-primary-color);
+}
+
+// Set directly: Bootstrap builds link colors from --bs-link-color-rgb, one of
+// the variables to avoid. Its light theme blue is also under 4.5:1 here.
+a {
+  color: var(--saeng-text-accent);
+}
+
+.table {
+  --bs-table-accent-bg: var(--saeng-secondary-color);
+  --bs-table-bg: var(--saeng-primary-color);
+  --bs-table-hover-bg: var(--saeng-bg-hover);
+  --bs-table-striped-bg: var(--saeng-primary-color);
+}
+
+.modal {
+  --bs-modal-bg: var(--saeng-primary-color);
+  --bs-modal-border-color: var(--saeng-border);
+  --bs-modal-color: var(--saeng-text);
+}
+
+// Bootstrap's outline buttons use the base colors as text, which is under 4.5:1
+// on the app's backgrounds (the yellow one is 1.5:1 in the light theme).
+@each $variant in primary, secondary, warning, danger {
+  .btn-outline-#{$variant} {
+    --bs-btn-border-color: var(--saeng-text-#{$variant});
+    --bs-btn-color: var(--saeng-text-#{$variant});
+    --bs-btn-disabled-border-color: var(--saeng-text-#{$variant});
+    --bs-btn-disabled-color: var(--saeng-text-#{$variant});
+  }
+}

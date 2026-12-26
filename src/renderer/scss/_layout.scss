@@ -60,8 +60,8 @@
 .update-badge {
   align-items: center;
   -webkit-app-region: no-drag;
-  background: color-mix(in srgb, var(--bs-warning) 18%, transparent);
-  border: 1px solid var(--bs-warning);
+  background: color-mix(in srgb, var(--saeng-base-warning) 18%, transparent);
+  border: 1px solid var(--saeng-base-warning);
   border-radius: 20px;
   color: var(--saeng-text-warning);
   cursor: pointer;
@@ -72,7 +72,7 @@
   padding: 3px 10px;
 
   &:hover {
-    background: color-mix(in srgb, var(--bs-warning) 28%, transparent);
+    background: color-mix(in srgb, var(--saeng-base-warning) 28%, transparent);
   }
 }
 
@@ -91,11 +91,11 @@
 
   &:hover {
     background: var(--saeng-bg-hover);
-    border-color: var(--bs-success);
+    border-color: var(--saeng-base-success);
   }
 
   &.running:hover {
-    border-color: var(--bs-danger);
+    border-color: var(--saeng-base-danger);
   }
 }
 
@@ -106,8 +106,8 @@
   width: 7px;
 
   &.running {
-    background: var(--bs-green);
-    box-shadow: 0 0 6px var(--bs-green);
+    background: var(--saeng-base-success);
+    box-shadow: 0 0 6px var(--saeng-base-success);
   }
 
   &.stopped {

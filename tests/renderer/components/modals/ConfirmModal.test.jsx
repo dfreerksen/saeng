@@ -2,10 +2,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../../../src/renderer/components/modals/Modal.jsx', () => ({
-  default: ({ children }) => <div data-testid="modal-wrapper">{children}</div>,
-}));
-
 import ConfirmModal from '../../../../src/renderer/components/modals/ConfirmModal.jsx';
 
 function renderConfirmModal(props = {}) {

@@ -1,3 +1,4 @@
+@use 'reset'; // First, so its cascade layer is the lowest one.
 @use 'bootstrap/dist/css/bootstrap';
 
 $bootstrap-icons-font-dir: "./fonts";
@@ -5,6 +6,7 @@ $bootstrap-icons-font-dir: "./fonts";
 @use 'bootstrap-icons/font/bootstrap-icons';
 @use 'global';
 @use 'root';
+@use 'bootstrap-theme';
 @use 'body';
 @use 'layout';
 @use 'sidebar';
