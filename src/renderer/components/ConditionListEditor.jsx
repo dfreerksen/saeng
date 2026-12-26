@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import Button from './utilities/Button.jsx';
 import { useI18nT } from '../js/i18nContext.js';
 
 const CONDITION_TYPES = ['header', 'query', 'body'];
@@ -79,19 +80,19 @@ export default function ConditionListEditor({ conditions, onChange }) {
               spellCheck={false}
             />
           )}
-          <button
-            type="button"
-            className="btn btn-outline-danger"
+          <Button
+            variant="danger"
+            outline
             aria-label={t('mocks.modals.manage.form.conditions.remove')}
             onClick={() => removeRow(index)}
           >
             <i className="bi bi-trash" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       ))}
-      <button type="button" className="btn btn-outline-secondary btn-sm" onClick={addRow}>
+      <Button variant="secondary" outline size="sm" onClick={addRow}>
         {t('mocks.modals.manage.form.conditions.add')}
-      </button>
+      </Button>
       <div className="form-hint" id={`${id}-hint`}>{t('mocks.modals.manage.form.conditions.hint')}</div>
     </div>
   );

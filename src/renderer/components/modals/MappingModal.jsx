@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useId } from 'react';
 import Modal from './Modal.jsx';
 import HeaderListEditor from '../HeaderListEditor.jsx';
 import { validateDomainPart, splitDomain, DOMAIN_SUFFIXES, DEFAULT_SUFFIX } from '../../js/utils.js';
+import Button from '../utilities/Button.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
 export default function MappingModal({ mapping, mappings, httpsEnabled, onClose, onSubmit }) {
@@ -269,12 +270,12 @@ export default function MappingModal({ mapping, mappings, httpsEnabled, onClose,
               />
 
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                <Button variant="secondary" onClick={onClose}>
                   {t('mappings.modals.manage.buttons.cancel')}
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                </Button>
+                <Button type="submit" variant="primary" disabled={submitting}>
                   {isEditing ? t('mappings.modals.manage.buttons.update') : t('mappings.modals.manage.buttons.add')}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

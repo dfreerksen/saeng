@@ -1,4 +1,5 @@
 import { memo, useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import Button from './utilities/Button.jsx';
 import { useI18nT } from '../js/i18nContext.js';
 import { useResultsAnnouncement } from '../js/useResultsAnnouncement.js';
 import {
@@ -126,19 +127,20 @@ export default memo(function HelpView({ locale }) {
             <p className="subtitle h6">{t('help.subtitle')}</p>
           </div>
           <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
+            <Button
+              variant="secondary"
+              outline
+              size="sm"
               onClick={goBack}
               disabled={history.length < 2}
             >
               <i className="bi bi-arrow-left me-1 help-back-icon" />
               {t('help.back')}
-            </button>
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleOpenOnGitHub}>
+            </Button>
+            <Button variant="secondary" outline size="sm" onClick={handleOpenOnGitHub}>
               <i className="bi bi-github me-1" />
               {t('help.openOnGitHub')}
-            </button>
+            </Button>
           </div>
         </div>
       </header>

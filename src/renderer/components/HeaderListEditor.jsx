@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import Button from './utilities/Button.jsx';
 import { useI18nT } from '../js/i18nContext.js';
 
 let rowKeyCounter = 0;
@@ -53,19 +54,19 @@ export default function HeaderListEditor({ headers, onChange, label, hint }) {
             autoComplete="off"
             spellCheck={false}
           />
-          <button
-            type="button"
-            className="btn btn-outline-danger"
+          <Button
+            variant="danger"
+            outline
             aria-label={t('mappings.modals.manage.form.headers.remove')}
             onClick={() => removeRow(index)}
           >
             <i className="bi bi-trash" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       ))}
-      <button type="button" className="btn btn-outline-secondary btn-sm" onClick={addRow}>
+      <Button variant="secondary" outline size="sm" onClick={addRow}>
         {t('mappings.modals.manage.form.headers.add')}
-      </button>
+      </Button>
       <div className="form-hint" id={`${id}-hint`}>{hint}</div>
     </div>
   );

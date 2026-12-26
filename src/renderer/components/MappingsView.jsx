@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from 'react';
 import { splitDomain, compareMappingsByDomain } from '../js/utils.js';
 import { isValidMappingDomain } from '../../domains.js';
+import Button from './utilities/Button.jsx';
 import Tooltip from './utilities/Tooltip.jsx';
 import ConfirmModal from './modals/ConfirmModal.jsx';
 import { useI18nT } from '../js/i18nContext.js';
@@ -83,22 +84,22 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
           </div>
           <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={t('mappings.actions.import')}>
-              <button className="btn btn-outline-secondary" onClick={onImport}>
+              <Button variant="secondary" outline onClick={onImport}>
                 <i className="bi bi-upload" />
                 <span className="ms-2 btn-label-lg">{t('mappings.actions.import')}</span>
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('mappings.actions.export')}>
-              <button className="btn btn-outline-secondary" onClick={onExport} disabled={mappings.length === 0}>
+              <Button variant="secondary" outline onClick={onExport} disabled={mappings.length === 0}>
                 <i className="bi bi-download" />
                 <span className="ms-2 btn-label-lg">{t('mappings.actions.export')}</span>
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('mappings.actions.add')}>
-              <button className="btn btn-primary" onClick={onAdd}>
+              <Button variant="primary" onClick={onAdd}>
                 <i className="bi bi-plus" />
                 <span className="ms-2 btn-label-lg">{t('mappings.actions.add')}</span>
-              </button>
+              </Button>
             </Tooltip>
           </div>
         </div>
@@ -213,28 +214,34 @@ export default memo(function MappingsView({ mappings, setMappings, healthStatuse
                         <td>
                           <div className="actions-cell">
                             <Tooltip title={t('mappings.table.actions.copy')}>
-                              <button
-                                className="btn btn-outline-secondary btn-copy"
+                              <Button
+                                variant="secondary"
+                                outline
+                                className="btn-copy"
                                 onClick={() => handleCopy(m.id)}
                               >
                                 <i className="bi bi-clipboard-check" />
-                              </button>
+                              </Button>
                             </Tooltip>
                             <Tooltip title={t('mappings.table.actions.edit')}>
-                              <button
-                                className="btn btn-outline-primary btn-edit"
+                              <Button
+                                variant="primary"
+                                outline
+                                className="btn-edit"
                                 onClick={() => onEdit(m)}
                               >
                                 <i className="bi bi-pencil" />
-                              </button>
+                              </Button>
                             </Tooltip>
                             <Tooltip title={t('mappings.table.actions.delete')}>
-                              <button
-                                className="btn btn-outline-danger btn-delete"
+                              <Button
+                                variant="danger"
+                                outline
+                                className="btn-delete"
                                 onClick={() => handleDeleteClick(m.id)}
                               >
                                 <i className="bi bi-trash" />
-                              </button>
+                              </Button>
                             </Tooltip>
                           </div>
                         </td>

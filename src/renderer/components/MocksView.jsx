@@ -1,5 +1,6 @@
 import { memo, useId, useMemo, useState } from 'react';
 import { statusBadgeClass } from '../js/utils.js';
+import Button from './utilities/Button.jsx';
 import Tooltip from './utilities/Tooltip.jsx';
 import ConfirmModal from './modals/ConfirmModal.jsx';
 import { useI18nT } from '../js/i18nContext.js';
@@ -54,22 +55,22 @@ export default memo(function MocksView({ mocks, mappings, mockableMappings, setM
           </div>
           <div className="btn-group" role="group" aria-label={t('mappings.table.actions')}>
             <Tooltip title={t('mocks.actions.import')}>
-              <button className="btn btn-outline-secondary" onClick={onImport}>
+              <Button variant="secondary" outline onClick={onImport}>
                 <i className="bi bi-upload" />
                 <span className="ms-2 btn-label-lg">{t('mocks.actions.import')}</span>
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('mocks.actions.export')}>
-              <button className="btn btn-outline-secondary" onClick={onExport} disabled={mocks.length === 0}>
+              <Button variant="secondary" outline onClick={onExport} disabled={mocks.length === 0}>
                 <i className="bi bi-download" />
                 <span className="ms-2 btn-label-lg">{t('mocks.actions.export')}</span>
-              </button>
+              </Button>
             </Tooltip>
             <Tooltip title={t('mocks.actions.add')}>
-              <button className="btn btn-primary" onClick={onAdd} disabled={mockableMappings.length === 0}>
+              <Button variant="primary" onClick={onAdd} disabled={mockableMappings.length === 0}>
                 <i className="bi bi-plus" />
                 <span className="ms-2 btn-label-lg">{t('mocks.actions.add')}</span>
-              </button>
+              </Button>
             </Tooltip>
           </div>
         </div>
@@ -150,14 +151,14 @@ export default memo(function MocksView({ mocks, mappings, mockableMappings, setM
                     <td>
                       <div className="actions-cell">
                         <Tooltip title={t('mappings.table.actions.edit')}>
-                          <button className="btn btn-outline-primary btn-edit" onClick={() => onEdit(mock)} disabled={mappingDisabled}>
+                          <Button variant="primary" outline className="btn-edit" onClick={() => onEdit(mock)} disabled={mappingDisabled}>
                             <i className="bi bi-pencil" />
-                          </button>
+                          </Button>
                         </Tooltip>
                         <Tooltip title={t('mappings.table.actions.delete')}>
-                          <button className="btn btn-outline-danger btn-delete" onClick={() => handleDeleteClick(mock.id)}>
+                          <Button variant="danger" outline className="btn-delete" onClick={() => handleDeleteClick(mock.id)}>
                             <i className="bi bi-trash" />
-                          </button>
+                          </Button>
                         </Tooltip>
                       </div>
                     </td>

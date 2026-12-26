@@ -1,3 +1,4 @@
+import Button from '../utilities/Button.jsx';
 import Tooltip from '../utilities/Tooltip.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
@@ -6,13 +7,14 @@ function CodeBlock({ text, onCopy }) {
     <div className="cli-code-block">
       <pre>{text}</pre>
       <Tooltip title={onCopy.label}>
-        <button
-          type="button"
-          className="btn btn-outline-secondary btn-copy"
+        <Button
+          variant="secondary"
+          outline
+          className="btn-copy"
           onClick={() => onCopy.handler(text)}
         >
           <i className="bi bi-clipboard" />
-        </button>
+        </Button>
       </Tooltip>
     </div>
   );

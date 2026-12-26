@@ -1,4 +1,5 @@
 import Modal from './Modal.jsx';
+import Button from '../utilities/Button.jsx';
 import Tooltip from '../utilities/Tooltip.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
@@ -50,9 +51,9 @@ export default function AboutModal({ version, electronVersion, nodeVersion, reac
               </div>
             </div>
             <div className="modal-footer">
-              <button type="button" className="btn btn-primary" onClick={onClose}>
+              <Button variant="primary" onClick={onClose}>
                 {t('about.modals.buttons.close')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

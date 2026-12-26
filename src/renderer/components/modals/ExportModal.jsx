@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
+import Button from '../utilities/Button.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
 export default function ExportModal({ items, i18nPrefix, onClose, onSubmit }) {
@@ -65,12 +66,12 @@ export default function ExportModal({ items, i18nPrefix, onClose, onSubmit }) {
               </div>
 
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                <Button variant="secondary" onClick={onClose}>
                   {t('mappings.modals.manage.buttons.cancel')}
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting || selected.size === 0}>
+                </Button>
+                <Button type="submit" variant="primary" disabled={submitting || selected.size === 0}>
                   {t(`${i18nPrefix}.buttons.submit`)}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

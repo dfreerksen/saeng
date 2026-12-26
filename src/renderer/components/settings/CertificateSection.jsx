@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { getExpiryInfo } from '../../js/utils.js';
 import { getOS } from '../../js/os.js';
+import Button from '../utilities/Button.jsx';
 import Tooltip from '../utilities/Tooltip.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
@@ -51,18 +52,20 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
 
       <div className="btn-group" role="group" aria-label={t('settings.cert.title')}>
         <Tooltip title={t(`settings.cert.actions.show.${os}`)}>
-          <button
-            className="btn btn-outline-secondary"
+          <Button
+            variant="secondary"
+            outline
             onClick={() => window.electronAPI.ssl.revealCA()}
           >
             <i className="bi bi-folder2-open" />
             <span className="ms-2 btn-label-lg">{t(`settings.cert.actions.show.${os}`)}</span>
-          </button>
+          </Button>
         </Tooltip>
 
         <Tooltip title={t('settings.cert.actions.install')}>
-          <button
-            className="btn btn-outline-primary"
+          <Button
+            variant="primary"
+            outline
             disabled={trustingCA}
             onClick={async () => {
               setTrustingCA(true);
@@ -79,29 +82,31 @@ export default function CertificateSection({ caPath, caExpiry, setCaExpiry, show
             <span className="ms-2 btn-label-lg">
               {trustingCA ? t('settings.cert.actions.installing') : t('settings.cert.actions.install')}
             </span>
-          </button>
+          </Button>
         </Tooltip>
 
         <Tooltip title={t('settings.cert.actions.regenerate')}>
-          <button
-            className="btn btn-outline-warning"
+          <Button
+            variant="warning"
+            outline
             disabled={regeneratingCA}
             onClick={() => setConfirmAction('regenerate')}
           >
             <i className="bi bi-arrow-repeat" />
             <span className="ms-2 btn-label-lg">{t('settings.cert.actions.regenerate')}</span>
-          </button>
+          </Button>
         </Tooltip>
 
         <Tooltip title={t('settings.cert.actions.delete')}>
-          <button
-            className="btn btn-outline-danger"
+          <Button
+            variant="danger"
+            outline
             disabled={deletingCA}
             onClick={() => setConfirmAction('delete')}
           >
             <i className="bi bi-trash" />
             <span className="ms-2 btn-label-lg">{t('settings.cert.actions.delete')}</span>
-          </button>
+          </Button>
         </Tooltip>
       </div>
 

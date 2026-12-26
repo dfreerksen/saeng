@@ -1,4 +1,5 @@
 import Modal from './Modal.jsx';
+import Button from '../utilities/Button.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
 export default function ConfirmModal({ title, message, confirmLabel, cancelLabel, confirmVariant = 'danger', onConfirm, onClose }) {
@@ -15,12 +16,12 @@ export default function ConfirmModal({ title, message, confirmLabel, cancelLabel
             <p className="mb-0">{message}</p>
           </div>
           <div className="modal-footer">
-            <button type="button" className="btn btn-secondary btn-cancel" onClick={onClose}>
+            <Button variant="secondary" className="btn-cancel" onClick={onClose}>
               {cancelLabel}
-            </button>
-            <button type="button" className={`btn btn-${confirmVariant} btn-confirm`} onClick={onConfirm}>
+            </Button>
+            <Button variant={confirmVariant} className="btn-confirm" onClick={onConfirm}>
               {confirmLabel}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

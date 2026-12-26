@@ -4,6 +4,7 @@ import HeaderListEditor from '../HeaderListEditor.jsx';
 import ConditionListEditor from '../ConditionListEditor.jsx';
 import MockRegexHelpPane from './MockRegexHelpPane.jsx';
 import { compareMappingsByDomain } from '../../js/utils.js';
+import Button from '../utilities/Button.jsx';
 import { useI18nT } from '../../js/i18nContext.js';
 
 const HTTP_METHODS = ['*', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
@@ -119,9 +120,9 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
               {isEditing ? t('mocks.modals.manage.editTitle') : t('mocks.modals.manage.addTitle')}
             </h1>
             <div className="mock-modal-header-actions">
-              <button
-                type="button"
-                className={`btn btn-help${showHelp ? ' active' : ''}`}
+              <Button
+                className="btn-help"
+                active={showHelp}
                 aria-label={t('mocks.modals.manage.help.title')}
                 aria-pressed={showHelp}
                 onClick={() => setShowHelp(!showHelp)}
@@ -260,12 +261,12 @@ export default function MockModal({ mock, initialValues, mappings, onClose, onSu
                 </div>
 
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={onClose}>
+                  <Button variant="secondary" onClick={onClose}>
                     {t('mappings.modals.manage.buttons.cancel')}
-                  </button>
-                  <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  </Button>
+                  <Button type="submit" variant="primary" disabled={submitting}>
                     {isEditing ? t('mappings.modals.manage.buttons.update') : t('mappings.modals.manage.buttons.add')}
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
