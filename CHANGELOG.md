@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.1] - 2026-12-26
+
+### Changed
+
+- Links, the current view and the selected tab are easier to read in the dark theme
+- Inline code, such as mock path patterns, now uses the app's own colors in both themes
+- The sidebar is slightly wider when expanded
+
+### Fixed
+
+- Error notifications now show in red instead of without color
+- The app could stay hidden behind the loading screen at launch if its data loaded before the first paint
+- Incorrect colors in some places caused by invalid theme color values
+- Spacing in the About window's technology logos
+
+[1.33.1]: https://github.com/dfreerksen/saeng/releases/tag/v1.33.1
+
 ## [1.33.0] - 2026-12-10
 
 ### Added
