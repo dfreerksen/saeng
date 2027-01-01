@@ -76,7 +76,7 @@
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "markdownlint": "^0.42.2",
-    "marked": "^18.2.0",
+    "marked": "^18.4.4",
     "react": "^19.3.0",
     "react-chartjs-2": "^6.0.2",
     "react-dom": "^19.3.0",
